@@ -57,6 +57,7 @@ const NAMED_TYPES = {
     words: 'a palette hue or a hex code',
     href: link('colors/#recolouring-a-component'),
   },
+  Pattern: { words: 'a fill pattern', href: link('patterns/') },
 }
 
 /**

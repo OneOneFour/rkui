@@ -10,6 +10,15 @@ new entry and update DESIGN.md; don't rewrite the old one.
 
 ## Decisions
 
+### 2026-11-22
+
+**Fill patterns move to the core** (Rob). `hatch`, `cross` and `dots` were rkui-plots' own; they
+are now the core's, so any surface can carry them. The classes `rkui-pattern-hatch`, `-cross` and
+`-dots` work on any element, plain HTML too, with their stripes in `--rkui-pattern-ink`. Card,
+StickyNote, Callout, Alert, Button, Badge and Chip take a `pattern` prop, which lays the pattern
+over the whole surface and sets the ink for the component's hue. The stripes never move. rkui-plots
+uses the core's patterns.
+
 ### 2026-11-14
 
 **The error callout's focus band stays tangerine** (Rob). It measures about 1.55:1 against the

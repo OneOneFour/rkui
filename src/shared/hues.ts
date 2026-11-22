@@ -29,7 +29,15 @@ const HUES_WITH_OWN_TEXT: Hue[] = ['navy', 'coral', 'grape']
 
 /** The text token for text on a `hue` fill, e.g. `--rkui-on-navy`, or `--rkui-on-fill` (ink). */
 export function onHue(hue: Hue): string {
-  return HUES_WITH_OWN_TEXT.includes(hue) ? `--rkui-on-${hue}` : '--rkui-on-fill'
+  return hasOwnText(hue) ? `--rkui-on-${hue}` : '--rkui-on-fill'
+}
+
+/**
+ * Whether text on a `hue` fill takes a colour of its own (`--rkui-on-<hue>`, or `--rkui-on-ink`
+ * on a dark hex code) rather than ink (`--rkui-on-fill`).
+ */
+export function hasOwnText(hue: HueOrHex): boolean {
+  return isHex(hue) ? lightTextOn(hue) : HUES_WITH_OWN_TEXT.includes(hue)
 }
 
 /** Whether `hue` is a hex code rather than a palette hue. */
@@ -65,7 +73,7 @@ export function hueVars(
   const style: Record<string, string> = {}
   if (isHex(hue)) {
     if (fill) style[fill] = hue
-    if (text) style[text] = `var(${textOn(hue)})`
+    if (text) style[text] = hasOwnText(hue) ? 'var(--rkui-on-ink)' : 'var(--rkui-on-fill)'
     if (tint) style[tint] = tintOf(hue)
     if (deep) style[deep] = hue
   } else {
@@ -84,17 +92,17 @@ function tintOf(hex: string): string {
 }
 
 /**
- * The text token for a hex fill: ink (`--rkui-on-fill`), unless `--rkui-on-ink` has more contrast
- * on it in both themes.
+ * Whether a hex fill takes `--rkui-on-ink` text rather than ink (`--rkui-on-fill`): when
+ * `--rkui-on-ink` has more contrast on it in both themes.
  */
-function textOn(hex: string): string {
+function lightTextOn(hex: string): boolean {
   const fill = luminance(hex)
   const ink = contrast(fill, luminance(colors.onFill.light))
   const light = Math.min(
     contrast(fill, luminance(colors.onInk.light)),
     contrast(fill, luminance(colors.onInk.dark)),
   )
-  return light > ink ? '--rkui-on-ink' : '--rkui-on-fill'
+  return light > ink
 }
 
 /** The WCAG contrast ratio of two relative luminances. */

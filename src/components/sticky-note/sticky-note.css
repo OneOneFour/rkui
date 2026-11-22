@@ -22,7 +22,7 @@
   position: relative;
   overflow: visible;
   border: var(--rkui-outline-width) solid var(--rkui-line);
-  background: var(--rkui-note-fill);
+  background-color: var(--rkui-note-fill);
   color: var(--rkui-note-text);
   box-shadow: var(--rkui-shadow);
   /* Cuts the folded corner off along the fold, reaching far past the box elsewhere so the shadow,

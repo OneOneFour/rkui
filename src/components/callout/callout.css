@@ -28,17 +28,17 @@
 
 .rkui-callout--note {
   --rkui-icon-fill: var(--rkui-teal);
-  background: var(--rkui-sky-tint);
+  background-color: var(--rkui-sky-tint);
 }
 
 /* Tangerine focus bands vanish on apricot, so focus inside a warning uses the alternate. */
 .rkui-callout--warning {
   --rkui-focus: var(--rkui-focus-alt);
   --rkui-icon-fill: var(--rkui-tangerine);
-  background: var(--rkui-apricot-tint);
+  background-color: var(--rkui-apricot-tint);
 }
 
 .rkui-callout--error {
   --rkui-icon-fill: var(--rkui-coral-solid);
-  background: var(--rkui-coral-tint);
+  background-color: var(--rkui-coral-tint);
 }

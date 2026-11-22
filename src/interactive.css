@@ -85,7 +85,7 @@
 }
 
 .rkui-button--unfilled:active {
-  background: var(--rkui-raised);
+  background-color: var(--rkui-raised);
   box-shadow: var(--rkui-shadow-inset);
   translate: none;
   padding-block: calc(var(--rkui-button-padding-block) + var(--rkui-press-offset-y))

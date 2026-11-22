@@ -4,20 +4,22 @@
   the `image` slot for a card; `kind` and `title` for a callout). A separate component rather than
   a `note` prop on each, so Card and Callout stay free of it. The slot is the card's body or the
   callout's text; the `image` slot is a card's image (`slot="image"` in Astro, `<template #image>`
-  in Vue). `class`, `style` and other attributes
-  go on the outer element.
+  in Vue). `pattern` lays stripes or dots over the whole note. `class`, `style` and other
+  attributes go on the outer element.
 
   @example
   <StickyNote title="Remember" hue="grape" tilt hold="pin"><p>Bring the charger.</p></StickyNote>
   <StickyNote as="callout" kind="warning" hold="tape"><p>Back up first.</p></StickyNote>
   <StickyNote title="Lively" animated><p>The corner lifts on hover.</p></StickyNote>
   <StickyNote title="Steeper" tilt style="--rkui-note-tilt: 4deg"><p>A custom tilt.</p></StickyNote>
+  <StickyNote title="Striped" pattern="hatch"><p>Stripes over the paper.</p></StickyNote>
 -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import Callout from '../callout/Callout.vue'
 import Card from '../card/Card.vue'
 import { hueVars, isHex } from '../../shared/hues'
+import { checkPattern, patternInk, type Pattern } from '../../shared/patterns'
 
 /**
  * The colours a note comes in: the hues sticky-note.css has a paper colour for (every hue but
@@ -40,6 +42,8 @@ interface Props {
   animated?: boolean
   /** How the note is held to the page: 'tape' or 'pin'; neither when left out. */
   hold?: 'tape' | 'pin'
+  /** A fill pattern over the whole note, 'hatch', 'cross' or 'dots'; plain paper when left out. */
+  pattern?: Pattern
   /** The card's title (required for a card) or the callout's bold first line; none when left out. */
   title?: string
   /** A card's link target; a static note when left out. */
@@ -58,6 +62,7 @@ const {
   tilt,
   animated,
   hold,
+  pattern,
   title,
   href,
   meta,
@@ -73,10 +78,21 @@ const noteClasses = computed(() => [
   { 'rkui-sticky-note--tilt': tilt, 'rkui-sticky-note--animated': animated },
 ])
 
-/** A hex colour's paper and text as custom properties; a hue sets them by its class. */
+/**
+ * A hex colour's paper and text as custom properties, and a pattern's stripes on it; a hue sets
+ * them by its class.
+ */
 const vars = computed(() =>
-  isHex(hue) ? hueVars(hue, { fill: '--rkui-note-fill', text: '--rkui-note-text' }) : {},
+  isHex(hue)
+    ? {
+        ...hueVars(hue, { fill: '--rkui-note-fill', text: '--rkui-note-text' }),
+        ...(pattern ? patternInk(hue) : {}),
+      }
+    : {},
 )
+
+/** The pattern, checked, for the Card or Callout drawn. */
+const texture = computed(() => checkPattern(pattern, 'StickyNote'))
 
 /** Throws, so the build stops, when a card has no title. */
 function cardTitle(): string {
@@ -86,7 +102,14 @@ function cardTitle(): string {
 </script>
 
 <template>
-  <Callout v-if="as === 'callout'" :class="noteClasses" :style="vars" :title="title" :kind="kind">
+  <Callout
+    v-if="as === 'callout'"
+    :class="noteClasses"
+    :style="vars"
+    :title="title"
+    :kind="kind"
+    :pattern="texture"
+  >
     <slot />
   </Callout>
   <Card
@@ -97,6 +120,7 @@ function cardTitle(): string {
     :href="href"
     :meta="meta"
     :heading-level="headingLevel"
+    :pattern="texture"
   >
     <template v-if="$slots.image" #image><slot name="image" /></template>
     <slot />
