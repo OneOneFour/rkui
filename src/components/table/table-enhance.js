@@ -2,11 +2,12 @@
 // table out of view is marked "waiting", and when it is seen "arrived". A table already in view
 // when the page loads is "waiting" and then "arrived" too if the page carries table-init.js's mark,
 // which kept its values hidden; without the mark it may have shown them already, so when it is
-// seen it is "on-load" and only draws its rules. The mark comes off once the first tables have
-// their state, or after table-init.js's timeout. Tables added later are handled the same way, so a
-// Vue app's tables, drawn while the mark is still on, play in full. It also gives each header cell
-// its share of the band, which the band's fill needs. Under reduced motion it does nothing, and
-// everything just shows. A still table (.rkui-table--still) is left alone. It comes in rkui.js.
+// seen it is "on-load" and only draws its rules. Only table-init.js's timeout takes the mark off,
+// so other scripts that hold their own entrances under it (rkui-plots') still find it. Tables added
+// later are handled the same way, so a Vue app's tables, drawn while the mark is still on, play in
+// full. It also gives each header cell its share of the band, which the band's fill needs. Under
+// reduced motion it does nothing, and everything just shows. A still table (.rkui-table--still) is
+// left alone. It comes in rkui.js.
 import { eachElement } from '../../shared/each-element.js'
 import { mayHaveShown, onceSeen } from '../../shared/first-seen.js'
 
@@ -30,9 +31,7 @@ function measureBand(table) {
 }
 
 if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-  let found = false
   eachElement('.rkui-table:not(.rkui-table--still)', 'data-rkui-table-watched', (table) => {
-    found = true
     if (mayHaveShown(table)) {
       onceSeen(table, () => {
         table.dataset.rkuiEntrance = 'on-load'
@@ -45,6 +44,4 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
       table.dataset.rkuiEntrance = 'arrived'
     })
   })
-  // The first tables have their state, so the mark can come off.
-  if (found) delete document.documentElement.dataset.rkuiTables
 }
