@@ -14,6 +14,7 @@ import Callout from '@oneonefour/rkui/components/callout/Callout.vue'
 import Card from '@oneonefour/rkui/components/card/Card.vue'
 import Chip from '@oneonefour/rkui/components/chip/Chip.vue'
 import ChipGroup from '@oneonefour/rkui/components/chip/ChipGroup.vue'
+import Progress from '@oneonefour/rkui/components/progress/Progress.vue'
 import StickyNote from '@oneonefour/rkui/components/sticky-note/StickyNote.vue'
 import TextToCome from '../../components/TextToCome.astro'
 
@@ -339,4 +340,15 @@ import TextToCome from '../../components/TextToCome.astro'
       OK
     </Button>
   </Alert>
+</Demo>
+
+## Progress bars
+
+<TextToCome />
+
+<Demo label="Progress bars in each pattern" stack>
+  <Progress label="Hatch" value={65} />
+  <Progress label="Cross" value={65} hue="navy" pattern="cross" />
+  <Progress label="Dots" value={65} hue="#3b1f5c" pattern="dots" />
+  <Progress label="Loading" pattern="cross" />
 </Demo>

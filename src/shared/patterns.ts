@@ -42,15 +42,15 @@ export function patternMask(id: string, stage: string, pattern: Pattern): string
 }
 
 /**
- * The stripes' colour on a fill in `hue`, as its `--rkui-pattern-ink`: on a fill that carries
- * light text (navy in both themes, coral and grape in light mode, a dark hex), that text colour
- * at 25%, as `--rkui-stripe` is the outline colour at 25%. Nothing on the rest, which take
- * `--rkui-stripe`.
+ * The stripes' colour on a fill in `hue`, as `property` (`--rkui-pattern-ink` when left out): on
+ * a fill that carries light text (navy in both themes, coral and grape in light mode, a dark hex),
+ * that text colour at 25%, as `--rkui-stripe` is the outline colour at 25%. Nothing on the rest,
+ * which take `--rkui-stripe`.
  */
-export function patternInk(hue: HueOrHex): Record<string, string> {
+export function patternInk(hue: HueOrHex, property = '--rkui-pattern-ink'): Record<string, string> {
   if (!hasOwnText(hue)) return {}
   const { text } = hueVars(hue, { text: 'text' })
-  return { '--rkui-pattern-ink': `color-mix(in srgb, ${text} 25%, transparent)` }
+  return { [property]: `color-mix(in srgb, ${text} 25%, transparent)` }
 }
 
 /** The class that lays `pattern` over an HTML element's background; none without a pattern. */

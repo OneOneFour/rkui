@@ -12,6 +12,12 @@ new entry and update DESIGN.md; don't rewrite the old one.
 
 ### 2026-11-22
 
+**Progress takes the fill patterns** (Rob). Progress takes `pattern`, as the other patterned
+components do, with hatch when left out, so a bar looks as it did; `flat` wins over it. Its fill
+draws the core's tiles rather than a copy of its own, and its stripes follow the same ink rule: on
+a fill that carries light text, that text colour at 25%. An indeterminate bar rolls its pattern
+along one tile a loop, whichever pattern it is.
+
 **Fill patterns move to the core** (Rob). `hatch`, `cross` and `dots` were rkui-plots' own; they
 are now the core's, so any surface can carry them. The classes `rkui-pattern-hatch`, `-cross` and
 `-dots` work on any element, plain HTML too, with their stripes in `--rkui-pattern-ink`. Card,

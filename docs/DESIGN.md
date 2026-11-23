@@ -139,6 +139,7 @@ Repeated mixes are named, so the docs page can show them:
   - In HTML the classes `rkui-pattern-hatch`, `-cross` and `-dots` lay the pattern over an
     element's background colour, on any element. Card, StickyNote, Callout, Alert, Button, Badge
     and Chip take `pattern`, which lays it over the whole surface; an alert's band carries it too.
+    Progress takes `pattern` for its fill, hatch when left out.
   - The stripes are `--rkui-pattern-ink`, set on the patterned element: `--rkui-stripe` on fills
     and surfaces that carry ink or `--rkui-fg` text. On a fill that carries light text (navy in
     both themes, coral and grape in light mode, a dark hex) they are that text colour at 25%
@@ -147,7 +148,8 @@ Repeated mixes are named, so the docs page can show them:
   - In SVG each pattern is a mask (`FillPatterns`) over a copy of the shape, filled with the
     stripes' colour, so the colour follows the shape; the shape's outline is drawn again over its
     stripes.
-  - The stripes never move across their surface, but scale with it while it pops or grows in.
+  - The stripes never move across their surface, but scale with it while it pops or grows in. The
+    one exception is an indeterminate progress bar, whose pattern rolls along it one tile a loop.
 - `--rkui-recess-shade`: `color-mix(in srgb, var(--rkui-recess-floor), var(--rkui-line) 60%)`, opaque;
   the inset's grey step (§2.7). The component sets `--rkui-recess-floor` to its fill: `--rkui-panel`
   for a code block, `--rkui-folder-back` for a drawer's tray (its hue's tint with `hue`) and an
@@ -603,10 +605,10 @@ built and the pick is in [DECISIONS.md](DECISIONS.md#open-decisions).
 | Sidebar | `.rkui-sidebar` (`--card`, `--folders`, `--deck`, `--note`; `--slab`, `--selected-slab`, `--bold`, `--columns`), `.rkui-sidebar-link--hue` | plain by default; open |
 | Header band | `.rkui-header-band` | takes `--rkui-section`; a prototype, open |
 | Badge | `.rkui-badge` (`--tint`, hues, `--corner`, `--dot`); corner `--ring`, `--sticker` | corner edge open |
-| Fill patterns | `.rkui-pattern-hatch`, `-cross`, `-dots` | none; `pattern` on Card, StickyNote, Callout, Alert, Button, Badge and Chip (§2.5) |
+| Fill patterns | `.rkui-pattern-hatch`, `-cross`, `-dots` | none; `pattern` on Card, StickyNote, Callout, Alert, Button, Badge, Chip and Progress (§2.5) |
 | Spinners | `.rkui-spinner` `--ring`, `--dots` (with `--squash`), `--water`, `--orbit`, `--triangle` | |
 | Loader | `.rkui-loader--hop` | |
-| Progress, meter | `.rkui-progress` (striped), `--flat`; `.rkui-meter` | striped by default; whether `--flat` stays is open |
+| Progress, meter | `.rkui-progress` (hatched, or a fill pattern's class), `--flat`; `.rkui-meter` | hatched by default; whether `--flat` stays is open |
 | Water, pending | `.rkui-water`, `--rise`; `.rkui-pending` | a filling panel |
 | Motion pause | `.rkui-motion` | |
 

@@ -1,10 +1,14 @@
 /* Progress bar and meter on the native elements, drawn as a pill track like the range slider's.
    The track is the element itself; WebKit and Firefox name the fill differently, so each fill is
-   styled twice. The fill is striped; add .rkui-progress--flat for a plain one. A <progress>
-   without a value is indeterminate: the stripes roll along the whole track, or on a flat bar a
-   block slides along it.
+   styled twice. The fill is hatched; a fill pattern's class (pattern.css) picks another pattern,
+   and .rkui-progress--flat a plain fill. For a colour of your own, set --rkui-progress-fill, and
+   on a fill that carries light text --rkui-progress-ink, the stripes' colour. A <progress>
+   without a value is indeterminate: the pattern rolls along the whole track, one tile a loop, or
+   on a flat bar a block slides along it.
 
    <label class="rkui-field">Uploading <progress class="rkui-progress" max="100"
+     value="40">40%</progress></label>
+   <label class="rkui-field">Saving <progress class="rkui-progress rkui-pattern-dots" max="100"
      value="40">40%</progress></label>
    <label class="rkui-field">Loading <progress class="rkui-progress"></progress></label>
    <label class="rkui-field">Disk <meter class="rkui-meter" min="0" max="1" low="0.6" high="0.85"
@@ -28,32 +32,32 @@
 .rkui-progress {
   --rkui-progress-fill: var(--rkui-selected);
   --rkui-stripe-size: 1rem;
-  --rkui-stripes: linear-gradient(
-    45deg,
-    var(--rkui-stripe) 25%,
-    transparent 0 50%,
-    var(--rkui-stripe) 0 75%,
-    transparent 0
-  );
+  --rkui-pattern-ink: var(--rkui-progress-ink, var(--rkui-stripe));
+}
+
+/* The pattern's class lays its tile on the fill, not the track. */
+.rkui-progress:not(:indeterminate) {
+  background-image: none;
 }
 
 .rkui-progress::-webkit-progress-bar {
   background: transparent;
 }
 
-/* The fill's leading edge gets the outline, so it reads as a solid block against the track. */
+/* The fill's leading edge gets the outline, so it reads as a solid block against the track.
+   The tile (pattern.css) may be more than one image, so it is set in longhands. */
 .rkui-progress::-webkit-progress-value {
   border-inline-end: var(--rkui-outline-width) solid var(--rkui-line);
-  background:
-    var(--rkui-stripes) 0 0 / var(--rkui-stripe-size) var(--rkui-stripe-size),
-    var(--rkui-progress-fill);
+  background-color: var(--rkui-progress-fill);
+  background-image: var(--rkui-pattern-tile);
+  background-size: var(--rkui-stripe-size) var(--rkui-stripe-size);
 }
 
 .rkui-progress::-moz-progress-bar {
   border-inline-end: var(--rkui-outline-width) solid var(--rkui-line);
-  background:
-    var(--rkui-stripes) 0 0 / var(--rkui-stripe-size) var(--rkui-stripe-size),
-    var(--rkui-progress-fill);
+  background-color: var(--rkui-progress-fill);
+  background-image: var(--rkui-pattern-tile);
+  background-size: var(--rkui-stripe-size) var(--rkui-stripe-size);
 }
 
 .rkui-progress--flat::-webkit-progress-value {
@@ -74,9 +78,9 @@
 }
 
 .rkui-progress:indeterminate {
-  background:
-    var(--rkui-stripes) 0 0 / var(--rkui-stripe-size) var(--rkui-stripe-size),
-    var(--rkui-progress-fill);
+  background-color: var(--rkui-progress-fill);
+  background-image: var(--rkui-pattern-tile);
+  background-size: var(--rkui-stripe-size) var(--rkui-stripe-size);
   animation: rkui-progress-stripes var(--rkui-loop-quick) linear infinite;
 }
 
@@ -150,7 +154,7 @@
   .rkui-meter {
     --rkui-progress-track: Canvas;
     --rkui-progress-fill: Highlight;
-    --rkui-stripe: Canvas;
+    --rkui-pattern-ink: Canvas;
 
     forced-color-adjust: none;
     border-color: CanvasText;

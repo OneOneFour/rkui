@@ -9,6 +9,7 @@ component: Progress
 import ApiReference from '../../components/ApiReference.astro'
 import Demo from '../../components/Demo.astro'
 import Progress from '@oneonefour/rkui/components/progress/Progress.vue'
+import TextToCome from '../../components/TextToCome.astro'
 
 Without a value the bar is indeterminate.
 
@@ -31,6 +32,30 @@ Without a value the bar is indeterminate.
 <Demo label="Progress bars in other colours" stack>
   <Progress label="Uploading" value={65} hue="teal" />
   <Progress flat label="Copying" value={30} hue="grape" />
+</Demo>
+
+## Patterns
+
+<TextToCome />
+
+<Demo label="Progress bars in each pattern" stack>
+  <Progress label="Hatch" value={65} />
+  <Progress label="Cross" value={65} pattern="cross" />
+  <Progress label="Dots" value={65} pattern="dots" />
+</Demo>
+
+<Demo label="Indeterminate progress bars in each pattern" stack>
+  <Progress label="Hatch" />
+  <Progress label="Cross" pattern="cross" />
+  <Progress label="Dots" pattern="dots" />
+</Demo>
+
+<Demo label="Patterned progress bars on dark fills" stack>
+  <Progress label="Navy" value={65} hue="navy" />
+  <Progress label="Coral" value={65} hue="coral" pattern="cross" />
+  <Progress label="Grape" value={65} hue="grape" pattern="dots" />
+  <Progress label="Dark hex" value={65} hue="#3b1f5c" pattern="cross" />
+  <Progress label="Loading" hue="navy" pattern="dots" />
 </Demo>
 
 ## Reference
