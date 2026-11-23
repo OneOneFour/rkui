@@ -496,6 +496,9 @@ shadow multiply by `--rkui-shadow-depth`.
 after the first), in reading order or the order a cause travels. An entrance spreads over 0.6s at most; staggered loops
 share one period.
 
+**Entrances start** once the element's top is a third of the way up the window. One too near the
+end of the page to rise that far starts once it is wholly in view (`src/shared/first-seen.js`).
+
 **Third-party widgets and canvases.**
 - Colour library marks with classes and tokens in CSS, so a theme change needs no redraw.
 - On a canvas, resolve a token through a probe element inside the widget

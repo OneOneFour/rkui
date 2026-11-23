@@ -25,6 +25,12 @@ StickyNote, Callout, Alert, Button, Badge and Chip take a `pattern` prop, which 
 over the whole surface and sets the ink for the component's hue. The stripes never move. rkui-plots
 uses the core's patterns.
 
+**Entrances start a third of the way up the window, through one shared helper** (Rob). A table's,
+a stat's and a plot's entrance starts once the element's top is a third of the way up the window.
+One too near the end of the page to rise that far starts once it is wholly in view, so it still
+plays. They started a tenth of the way up before (a quarter for a stat). One helper,
+`src/shared/first-seen.js`, decides it for the core and rkui-plots alike.
+
 ### 2026-11-14
 
 **The error callout's focus band stays tangerine** (Rob). It measures about 1.55:1 against the
