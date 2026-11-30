@@ -1,6 +1,6 @@
 {
   "name": "@oneonefour/rkui-plots",
-  "version": "0.0.1-dev",
+  "version": "0.0.1",
   "description": "Toon-style plots and diagrams for rkui, as Vue components.",
   "repository": {
     "type": "git",
@@ -29,7 +29,7 @@
     "d3-shape": "^3.2.0"
   },
   "peerDependencies": {
-    "@oneonefour/rkui": ">=0.0.5-dev <0.1.0",
+    "@oneonefour/rkui": ">=0.0.5 <0.1.0",
     "vue": "^3.5.0"
   },
   "devDependencies": {
