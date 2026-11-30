@@ -1,0 +1,102 @@
+---
+title: Animation
+description: How a Plot moves.
+group: Plots
+order: 24
+---
+
+import Demo from '@oneonefour/docs-kit/components/Demo.astro'
+import Plot from '@oneonefour/rkui-plots/components/plot/Plot.vue'
+import PlotColumns from '@oneonefour/rkui-plots/components/plot/PlotColumns.vue'
+import PlotFan from '@oneonefour/rkui-plots/components/plot/PlotFan.vue'
+import PlotLine from '@oneonefour/rkui-plots/components/plot/PlotLine.vue'
+import PlotMarker from '@oneonefour/rkui-plots/components/plot/PlotMarker.vue'
+import PlotPoints from '@oneonefour/rkui-plots/components/plot/PlotPoints.vue'
+import ParkYear from '../../examples/plot/ParkYear.vue'
+import parkYearCode from '../../examples/plot/ParkYear.vue?raw'
+import park from '../../data/central-park-tmax.json'
+import penguins from '../../data/penguins.json'
+import TextToCome from '@oneonefour/docs-kit/components/TextToCome.astro'
+
+export const islands = ['Biscoe', 'Dream', 'Torgersen']
+export const count = (species) =>
+  islands.map(
+    (island) =>
+      penguins.species.filter((name, i) => name === species && penguins.island[i] === island)
+        .length,
+  )
+export const of = (species, measure) =>
+  penguins[measure].filter((_, i) => penguins.species[i] === species)
+
+<TextToCome />
+
+## The entrance
+
+<TextToCome />
+
+<Demo label="A fan, a line and a marker" stack>
+  <Plot
+    label="Daily high temperature in Central Park, 2025, against 1991–2020"
+    unit="°C"
+    start="2025-01-01"
+    interval="day"
+  >
+    <PlotFan
+      bands={[
+        [park.p10_c, park.p90_c],
+        [park.p25_c, park.p75_c],
+      ]}
+      median={park.p50_c}
+      label="1991–2020"
+    />
+    <PlotLine values={park.recent_c} label="2025" hue="coral" />
+    <PlotMarker x={180} label="30 June" />
+  </Plot>
+</Demo>
+
+<Demo label="Stacked columns" stack>
+  <Plot label="Palmer penguins counted on each island, by species" x-names={islands} stacked>
+    <PlotColumns values={count('Adelie')} label="Adelie" />
+    <PlotColumns values={count('Chinstrap')} label="Chinstrap" />
+    <PlotColumns values={count('Gentoo')} label="Gentoo" />
+  </Plot>
+</Demo>
+
+<Demo label="Points" stack>
+  <Plot label="Bill length against bill depth of the Palmer penguins, by species" unit="mm">
+    <PlotPoints
+      x={of('Adelie', 'bill_length_mm')}
+      y={of('Adelie', 'bill_depth_mm')}
+      label="Adelie"
+    />
+    <PlotPoints
+      x={of('Gentoo', 'bill_length_mm')}
+      y={of('Gentoo', 'bill_depth_mm')}
+      label="Gentoo"
+    />
+  </Plot>
+</Demo>
+
+Data: New York Central Park daily maximum temperature, NOAA GHCN-Daily (Menne and others, 2012); the Palmer penguins (Horst, Hill and Gorman, 2020; CC0).
+
+### Loading it
+
+<TextToCome />
+
+```astro
+<script>
+  import '@oneonefour/rkui-plots/enhance.js'
+</script>
+```
+
+## Changing the data
+
+<TextToCome />
+
+<Demo vue={parkYearCode} label="A Segmented switching a Plot between two years" stack widget>
+  <ParkYear client:visible />
+</Demo>
+
+## Reduced motion
+
+<TextToCome />

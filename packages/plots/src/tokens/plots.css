@@ -1,0 +1,111 @@
+/* rkui-plots colour tokens. Loaded after rkui's tokens, whose colours these mix: every value is a
+   core token or a color-mix() of them, so dark mode, the page palettes and the light-only
+   fallback come from the core's own swaps. */
+
+:root {
+  /* Series: in a fixed order that keeps neighbours apart for colour-blind readers */
+  --rkui-plot-1: var(--rkui-teal);
+  --rkui-plot-2: var(--rkui-yellow);
+  --rkui-plot-3: var(--rkui-navy);
+  --rkui-plot-4: var(--rkui-green);
+  --rkui-plot-5: var(--rkui-sky);
+  --rkui-plot-6: var(--rkui-coral);
+  --rkui-plot-7: var(--rkui-grape);
+  --rkui-plot-8: var(--rkui-tangerine);
+  /* A series in the background, behind the one being shown, and the grid lines */
+  --rkui-plot-context: color-mix(in srgb, var(--rkui-muted) 45%, transparent);
+  --rkui-plot-grid: color-mix(in srgb, var(--rkui-fg) 12%, transparent);
+  /* Many thin lines that overlap, between the context and grid colours (both see-through), so the
+     bundle reads as a soft range, not a grey block */
+  --rkui-plot-bundle: color-mix(in srgb, var(--rkui-plot-context) 55%, var(--rkui-plot-grid));
+  /* The quiet band's edge (below): the muted colour stands off the page where the fill doesn't */
+  --rkui-plot-quiet-edge: var(--rkui-muted);
+
+  /* Sequential scale: for magnitudes, nine even steps from navy's tint to its text colour, so in
+     both themes the strongest step stands out most from the page. Step k of n is
+     --rkui-navy-deep at (k - 1) / (n - 1) into --rkui-navy-tint; five steps are the odd ones. */
+  --rkui-plot-seq-1: var(--rkui-navy-tint);
+  --rkui-plot-seq-2: color-mix(in oklab, var(--rkui-navy-deep) 12.5%, var(--rkui-navy-tint));
+  --rkui-plot-seq-3: color-mix(in oklab, var(--rkui-navy-deep) 25%, var(--rkui-navy-tint));
+  --rkui-plot-seq-4: color-mix(in oklab, var(--rkui-navy-deep) 37.5%, var(--rkui-navy-tint));
+  --rkui-plot-seq-5: color-mix(in oklab, var(--rkui-navy-deep) 50%, var(--rkui-navy-tint));
+  --rkui-plot-seq-6: color-mix(in oklab, var(--rkui-navy-deep) 62.5%, var(--rkui-navy-tint));
+  --rkui-plot-seq-7: color-mix(in oklab, var(--rkui-navy-deep) 75%, var(--rkui-navy-tint));
+  --rkui-plot-seq-8: color-mix(in oklab, var(--rkui-navy-deep) 87.5%, var(--rkui-navy-tint));
+  --rkui-plot-seq-9: var(--rkui-navy-deep);
+
+  /* Diverging scale: for anomalies, five steps a side, navy below and coral above, with a faint
+     neutral between (--rkui-plot-div-mid, below with the recipes, as it mixes in the plot's
+     background). Each side runs from 33% of its strongest step into its tint, in even steps
+     (three a side are the odd ones). The coral end leans towards --rkui-fg so that both ends are
+     about as light as each other. */
+  --rkui-plot-div-cold-5: var(--rkui-navy-deep);
+  --rkui-plot-div-cold-4: color-mix(in oklab, var(--rkui-navy-deep) 83.25%, var(--rkui-navy-tint));
+  --rkui-plot-div-cold-3: color-mix(in oklab, var(--rkui-navy-deep) 66.5%, var(--rkui-navy-tint));
+  --rkui-plot-div-cold-2: color-mix(in oklab, var(--rkui-navy-deep) 49.75%, var(--rkui-navy-tint));
+  --rkui-plot-div-cold-1: color-mix(in oklab, var(--rkui-navy-deep) 33%, var(--rkui-navy-tint));
+  --rkui-plot-div-warm-1: color-mix(
+    in oklab,
+    var(--rkui-plot-div-warm-5) 33%,
+    var(--rkui-coral-tint)
+  );
+  --rkui-plot-div-warm-2: color-mix(
+    in oklab,
+    var(--rkui-plot-div-warm-5) 49.75%,
+    var(--rkui-coral-tint)
+  );
+  --rkui-plot-div-warm-3: color-mix(
+    in oklab,
+    var(--rkui-plot-div-warm-5) 66.5%,
+    var(--rkui-coral-tint)
+  );
+  --rkui-plot-div-warm-4: color-mix(
+    in oklab,
+    var(--rkui-plot-div-warm-5) 83.25%,
+    var(--rkui-coral-tint)
+  );
+  --rkui-plot-div-warm-5: color-mix(in oklab, var(--rkui-coral-deep) 70%, var(--rkui-fg));
+}
+
+/* The diverging scale's middle step and the two shading recipes, declared on every element so each
+   one mixes its own inputs: the nearest palette, and --rkui-plot-bg where a page sets it.
+
+   --rkui-plot-bg is a hook, unset: the colour behind a plot, for label halos and these mixes. A
+   page sets it on a plot, or any container round one, whose background isn't the page (a raised
+   card, a panel, a tint); the page colour, --rkui-surface, when left out.
+
+   The diverging middle: a faint neutral, 12% of the muted colour in the plot's background.
+
+   Fan steps: a mark sets --rkui-plot-hue to its colour, and its bands are that colour mixed into
+   the plot's background, 35% for the outer step and 65% for the inner one. It works for every hue
+   and any hex code. The median line is the hue itself.
+
+   The quiet band: a range behind the data, two steps of the muted colour mixed into the plot's
+   background, with its edge in --rkui-plot-quiet-edge. */
+* {
+  --rkui-plot-div-mid: color-mix(
+    in oklab,
+    var(--rkui-muted) 12%,
+    var(--rkui-plot-bg, var(--rkui-surface))
+  );
+  --rkui-plot-fan-outer: color-mix(
+    in oklab,
+    var(--rkui-plot-hue) 35%,
+    var(--rkui-plot-bg, var(--rkui-surface))
+  );
+  --rkui-plot-fan-inner: color-mix(
+    in oklab,
+    var(--rkui-plot-hue) 65%,
+    var(--rkui-plot-bg, var(--rkui-surface))
+  );
+  --rkui-plot-quiet-outer: color-mix(
+    in oklab,
+    var(--rkui-muted) 38%,
+    var(--rkui-plot-bg, var(--rkui-surface))
+  );
+  --rkui-plot-quiet-inner: color-mix(
+    in oklab,
+    var(--rkui-muted) 60%,
+    var(--rkui-plot-bg, var(--rkui-surface))
+  );
+}

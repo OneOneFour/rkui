@@ -1,10 +1,18 @@
-# Builds the library and its docs site on every push to main, and publishes the site to GitHub
-# Pages at robertcking.com/rkui/. Needs Settings → Pages → Source: "GitHub Actions".
+# Builds the docs sites and publishes them to GitHub Pages: rkui at robertcking.com/rkui/ and
+# rkui-plots at robertcking.com/rkui/plots/. Pages holds one folder per repo, so every run deploys
+# both, each from its own release:
+# - rkui's docs come from main, so they change when a core release is merged;
+# - rkui-plots' docs come from the newest plots-v* tag, so they change only when rkui-plots is
+#   released (until its first release, they come from main too).
+# It runs on every push to main and when a plots-v* release is published. Needs Settings → Pages →
+# Source: "GitHub Actions".
 name: Docs site
 
 on:
   push:
     branches: [main]
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -18,15 +26,36 @@ concurrency:
 
 jobs:
   build:
+    # A core release (v*) changes nothing until it is merged to main, which runs this anyway.
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'plots-v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
+          # The tags, to find the newest plots release.
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Build the plots docs from the newest plots release
+        run: |
+          tag="$(git tag --list 'plots-v*' --sort=-v:refname | head -n 1)"
+          if [ -z "$tag" ]; then
+            echo "No plots release yet; the plots docs come from main."
+            exit 0
+          fi
+          echo "The plots docs come from $tag."
+          git worktree add ../plots-release "$tag"
+          cd ../plots-release
+          npm ci
+          node build/index.js
+          npx astro build --root packages/plots/site
+          rm -rf "$GITHUB_WORKSPACE/site/dist/plots"
+          cp -R site/dist/plots "$GITHUB_WORKSPACE/site/dist/plots"
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

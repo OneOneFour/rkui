@@ -1,0 +1,181 @@
+---
+title: Histogram
+description: A Plot layer that counts values into bins, as bars or stacked dots.
+group: Plots
+order: 22.5
+component: PlotHistogram
+---
+
+import ApiReference from '@oneonefour/docs-kit/components/ApiReference.astro'
+import Demo from '@oneonefour/docs-kit/components/Demo.astro'
+import Plot from '@oneonefour/rkui-plots/components/plot/Plot.vue'
+import PlotHistogram from '@oneonefour/rkui-plots/components/plot/PlotHistogram.vue'
+import PlotLine from '@oneonefour/rkui-plots/components/plot/PlotLine.vue'
+import PlotMarker from '@oneonefour/rkui-plots/components/plot/PlotMarker.vue'
+import PlotNote from '@oneonefour/rkui-plots/components/plot/PlotNote.vue'
+import PlotReadout from '@oneonefour/rkui-plots/components/plot/PlotReadout.vue'
+import penguins from '../../data/penguins.json'
+import TextToCome from '@oneonefour/docs-kit/components/TextToCome.astro'
+
+export const of = (species, measure) =>
+  penguins[measure].filter((_, i) => penguins.species[i] === species)
+
+export const mass = penguins.body_mass_g.filter((value) => value !== null)
+export const mean = mass.reduce((a, b) => a + b) / mass.length
+export const sd = Math.sqrt(mass.reduce((a, b) => a + (b - mean) ** 2, 0) / (mass.length - 1))
+export const normal = Array.from({ length: 153 }, (_, i) => {
+  const z = (2600 + i * 25 - mean) / sd
+  return (mass.length * 200 * Math.exp(-(z ** 2) / 2)) / (sd * Math.sqrt(2 * Math.PI))
+})
+
+<TextToCome />
+
+<Demo label="A histogram of bars" stack>
+  <Plot label="Body mass of the 333 Palmer penguins" x-label="Body mass, g" y-label="Penguins">
+    <PlotHistogram values={penguins.body_mass_g} raised />
+  </Plot>
+</Demo>
+
+Data: the Palmer penguins (Horst, Hill and Gorman, 2020; CC0), from Gorman, Williams and Fraser (2014).
+
+## Dots
+
+<TextToCome />
+
+<Demo label="A histogram of dots, one for each penguin" stack>
+  <Plot
+    label="Flipper length of the 146 Adelie penguins"
+    x-label="Flipper length, mm"
+    y-label="Penguins"
+  >
+    <PlotHistogram values={of('Adelie', 'flipper_length_mm')} dots />
+  </Plot>
+</Demo>
+
+Data: the Palmer penguins, as above.
+
+## Bins
+
+<TextToCome />
+
+<Demo label="The same values in wider bins" stack>
+  <Plot
+    label="Body mass of the 333 Palmer penguins, in bins of 200 g"
+    x-label="Body mass, g"
+    y-label="Penguins"
+  >
+    <PlotHistogram values={penguins.body_mass_g} bin-width={200} />
+  </Plot>
+</Demo>
+
+Data: the Palmer penguins, as above.
+
+## Stacked
+
+<TextToCome />
+
+<Demo label="Three histograms stacked" stack>
+  <Plot
+    label="Flipper length of the Palmer penguins, by species"
+    x-label="Flipper length, mm"
+    y-label="Penguins"
+    stacked
+    highlight
+  >
+    <PlotHistogram values={of('Adelie', 'flipper_length_mm')} label="Adelie" />
+    <PlotHistogram values={of('Chinstrap', 'flipper_length_mm')} label="Chinstrap" />
+    <PlotHistogram values={of('Gentoo', 'flipper_length_mm')} label="Gentoo" />
+  </Plot>
+</Demo>
+
+<Demo label="Two histograms of dots stacked" stack>
+  <Plot
+    label="Bill length of the Chinstrap and Gentoo penguins"
+    x-label="Bill length, mm"
+    y-label="Penguins"
+    stacked
+  >
+    <PlotHistogram values={of('Chinstrap', 'bill_length_mm')} label="Chinstrap" hue="grape" dots />
+    <PlotHistogram values={of('Gentoo', 'bill_length_mm')} label="Gentoo" hue="navy" dots />
+  </Plot>
+</Demo>
+
+Data: the Palmer penguins, as above.
+
+## Patterns
+
+<TextToCome />
+
+<Demo label="Stacked histograms, each with a pattern" stack>
+  <Plot
+    label="Flipper length of the Palmer penguins, by species"
+    x-label="Flipper length, mm"
+    y-label="Penguins"
+    stacked
+  >
+    <PlotHistogram values={of('Adelie', 'flipper_length_mm')} label="Adelie" />
+    <PlotHistogram
+      values={of('Chinstrap', 'flipper_length_mm')}
+      label="Chinstrap"
+      pattern="hatch"
+    />
+    <PlotHistogram values={of('Gentoo', 'flipper_length_mm')} label="Gentoo" pattern="cross" />
+  </Plot>
+</Demo>
+
+Data: the Palmer penguins, as above.
+
+## Notes and readout
+
+<TextToCome />
+
+<Demo label="A readout of each bin, and a note" stack>
+  <Plot
+    client:visible
+    label="Body mass of the 333 Palmer penguins, by species"
+    x-label="Body mass, g"
+    y-label="Penguins"
+    stacked
+  >
+    <PlotHistogram values={of('Adelie', 'body_mass_g')} label="Adelie" />
+    <PlotHistogram values={of('Chinstrap', 'body_mass_g')} label="Chinstrap" />
+    <PlotHistogram values={of('Gentoo', 'body_mass_g')} label="Gentoo" />
+    <PlotNote x={5750} y={29}>
+      Only Gentoos weigh over 4.8 kg
+    </PlotNote>
+    <PlotReadout label="Penguins in each bin of body mass" />
+  </Plot>
+</Demo>
+
+Data: the Palmer penguins, as above.
+
+## With other layers
+
+<TextToCome />
+
+<Demo label="A histogram with a normal curve and its mean" stack>
+  <Plot
+    client:visible
+    label="Body mass of the 333 Palmer penguins, with a normal curve"
+    x-label="Body mass, g"
+    y-label="Penguins"
+    x-start={2600}
+    x-step={25}
+    highlight
+  >
+    <PlotHistogram values={mass} bin-width={200} />
+    <PlotLine values={normal} label="Normal" curve="smooth" />
+    <PlotMarker x={Math.round(mean)} label="Mean" />
+    <PlotReadout label="Penguins in each bin of body mass" />
+  </Plot>
+</Demo>
+
+Data: the Palmer penguins, as above.
+
+## Accessibility
+
+<TextToCome />
+
+## Reference
+
+<ApiReference component="PlotHistogram" />

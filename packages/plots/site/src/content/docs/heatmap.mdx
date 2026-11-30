@@ -1,0 +1,171 @@
+---
+title: Heatmap
+description: A labelled matrix of colour-scale cells.
+group: Cells
+order: 20
+component: Heatmap
+---
+
+import ApiReference from '@oneonefour/docs-kit/components/ApiReference.astro'
+import Demo from '@oneonefour/docs-kit/components/Demo.astro'
+import TextToCome from '@oneonefour/docs-kit/components/TextToCome.astro'
+import ColorScale from '@oneonefour/rkui-plots/components/color-scale/ColorScale.vue'
+import ScaleStep from '@oneonefour/rkui-plots/components/color-scale/ScaleStep.vue'
+import Heatmap from '@oneonefour/rkui-plots/components/heatmap/Heatmap.vue'
+import gistemp from '../../data/gistemp-monthly.json'
+
+<TextToCome />
+
+<Demo label="Global temperature by month, 1950 to 2025, on the diverging scale" stack>
+  <Heatmap
+    label="Global temperature anomaly by month, 1950 to 2025, in °C against 1951 to 1980"
+    values={gistemp.anomaly_c_by_month}
+    rowLabels={gistemp.year}
+    columnLabels={[
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ]}
+    scale="diverging"
+    edges={[-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1]}
+    unit="°C"
+    format={{ signDisplay: 'exceptZero', minimumFractionDigits: 2 }}
+    rowLabelEvery={10}
+    size="0.75rem"
+  />
+  <ColorScale label="Anomaly, °C" from="colder" to="warmer">
+    <ScaleStep step="cold-5" label="below −1" edge="−1" />
+    <ScaleStep step="cold-4" label="−1 to −0.75" />
+    <ScaleStep step="cold-3" label="−0.75 to −0.5" edge="−0.5" />
+    <ScaleStep step="cold-2" label="−0.5 to −0.25" />
+    <ScaleStep step="cold-1" label="−0.25 to 0" edge="0" />
+    <ScaleStep step="warm-1" label="0 to +0.25" />
+    <ScaleStep step="warm-2" label="+0.25 to +0.5" edge="+0.5" />
+    <ScaleStep step="warm-3" label="+0.5 to +0.75" />
+    <ScaleStep step="warm-4" label="+0.75 to +1" edge="+1" />
+    <ScaleStep step="warm-5" label="above +1" />
+  </ColorScale>
+</Demo>
+
+Data: NASA GISS Surface Temperature Analysis (GISTEMP v4), global land and ocean, accessed 16 November 2026. Credit: NASA GISS/GISTEMP.
+
+## Steps and edges
+
+<TextToCome />
+
+<Demo label="A diverging scale with more edges above its centre than below" stack>
+  <Heatmap
+    label="Global temperature anomaly by month, 1950 to 2025, in °C against 1951 to 1980"
+    values={gistemp.anomaly_c_by_month}
+    rowLabels={gistemp.year}
+    columnLabels={[
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ]}
+    scale="diverging"
+    edges={[-0.5, 0, 0.5, 1, 1.5]}
+    unit="°C"
+    format={{ signDisplay: 'exceptZero', minimumFractionDigits: 2 }}
+    rowLabelEvery={10}
+    size="0.75rem"
+  />
+  <ColorScale label="Anomaly, °C" from="colder" to="warmer">
+    <ScaleStep step="cold-5" label="below −0.5" edge="−0.5" />
+    <ScaleStep step="cold-1" label="−0.5 to 0" edge="0" />
+    <ScaleStep step="warm-1" label="0 to +0.5" edge="+0.5" />
+    <ScaleStep step="warm-2" label="+0.5 to +1" edge="+1" />
+    <ScaleStep step="warm-4" label="+1 to +1.5" edge="+1.5" />
+    <ScaleStep step="warm-5" label="above +1.5" />
+  </ColorScale>
+</Demo>
+
+<Demo label="A sequential heatmap with a missing value" stack>
+  <Heatmap
+    label="Visitors by day and hour"
+    values={[
+      [2, 5, 9, 14, 11, 6],
+      [3, 7, null, 18, 15, 8],
+      [1, 4, 8, 12, 10, 4],
+    ]}
+    rowLabels={['Mon', 'Tue', 'Wed']}
+    columnLabels={['9am', '10am', '11am', '12pm', '1pm', '2pm']}
+    edges={[4, 8, 12, 16]}
+    size="1.5rem"
+    style="max-inline-size: 28rem"
+  />
+  <ColorScale label="Visitors" style="max-inline-size: 28rem">
+    <ScaleStep step="none" label="no data" />
+    <ScaleStep step="seq-1" label="under 4" edge="4" />
+    <ScaleStep step="seq-3" label="4 to 8" edge="8" />
+    <ScaleStep step="seq-5" label="8 to 12" edge="12" />
+    <ScaleStep step="seq-7" label="12 to 16" edge="16" />
+    <ScaleStep step="seq-9" label="16 or more" />
+  </ColorScale>
+</Demo>
+
+## Labels
+
+<TextToCome />
+
+## Narrow pages
+
+<TextToCome />
+
+## Screen readers and the keyboard
+
+<TextToCome />
+
+## Entrance
+
+<Demo label="Blocks of cells pop in, in a ripple from the first cell" stack>
+  <Heatmap
+    label="Global temperature anomaly by month, 1950 to 2025, in °C against 1951 to 1980"
+    values={gistemp.anomaly_c_by_month}
+    rowLabels={gistemp.year}
+    columnLabels={[
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ]}
+    scale="diverging"
+    edges={[-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1]}
+    unit="°C"
+    format={{ signDisplay: 'exceptZero', minimumFractionDigits: 2 }}
+    rowLabelEvery={10}
+    size="0.75rem"
+  />
+</Demo>
+
+<TextToCome />
+
+## Reference
+
+<ApiReference component="Heatmap" />

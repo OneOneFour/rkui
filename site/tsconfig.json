@@ -1,5 +1,10 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "**/*", "../src/**/*"],
+  "compilerOptions": {
+    // The docs kit by its own path, so TypeScript reads its JavaScript's types as it reads the
+    // site's own, rather than leaving a package's JavaScript untyped.
+    "paths": { "@oneonefour/docs-kit/*": ["../packages/docs-kit/*"] }
+  },
+  "include": [".astro/types.d.ts", "**/*", "../src/**/*", "../packages/docs-kit/**/*"],
   "exclude": ["dist"]
 }

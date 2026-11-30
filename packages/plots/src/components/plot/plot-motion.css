@@ -1,0 +1,234 @@
+/* Plot's entrance, once, the first time the plot is seen, which plot-enhance.js starts. It marks a
+   plot out of view "waiting", and once its top is a third of the way up the window "arrived", then
+   "done" once its marks are in. A plot in view on load waits too when table-init.js marked the
+   page in <head>, so its marks are never shown first and then drawn again; without the mark it
+   just shows. Without the script, under reduced motion, or in print, every plot just shows.
+   Each mark that comes in has the class rkui-plot-in, and one of rkui-plot-in-draw, -wipe, -grow,
+   -pop, -drop or -fade for how. The marks come in, the axes and their text never move:
+   - lines, bands and fans wipe in from the left, as a line's values run left to right. A line
+     isn't drawn in with one dash (`pathLength="1"`): Safari ignores pathLength on a path of more
+     than about 256 segments, such as a year of days;
+   - whiskers draw in from their low end, with `pathLength="1"` on each, so one dash covers it;
+   - columns and their shadows grow from the zero line (--rkui-plot-base, set on the drawing),
+     every bar at once, at the start;
+   - points pop, and a line's end dot and a whisker's mid dot pop as the stroke reaches them;
+   - a histogram's dots drop into their stacks from above the plot, as balls into a Galton board,
+     each set --rkui-plot-drop above its place, stretched as it falls; it squashes as it lands,
+     pinned to its foot, bounces --rkui-plot-bounce and settles. --rkui-plot-at, from 0 to 1,
+     says when each starts within the pour, which takes as long again as a dot's own part: the
+     bottom rows first, so the stacks fill up from the floor;
+   - markers fade in, and labels fade in as their layer finishes, a column layer's with its bars.
+   A layer's own part, --rkui-plot-entrance, is 0.3s. Each layer starts --rkui-stagger after the
+   one before it, in the slot's order, and the third layer and the ones after it start together,
+   so the whole entrance takes 0.6s at most.
+   While a plot waits, each mark holds its keyframes' first frame as a plain style, with no
+   animation, and its animation is set when the plot arrives. Nothing stays clipped or hidden
+   once they end. */
+
+@keyframes rkui-plot-in-draw {
+  from {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.1;
+  }
+
+  to {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The clip reaches past the shape, so its ink edge isn't cut off. */
+@keyframes rkui-plot-in-wipe {
+  from {
+    clip-path: inset(-4px calc(100% + 4px) -4px -4px);
+  }
+
+  to {
+    clip-path: inset(-4px);
+  }
+}
+
+@keyframes rkui-plot-in-grow {
+  from {
+    scale: 1 0;
+  }
+
+  to {
+    scale: 1;
+  }
+}
+
+@keyframes rkui-plot-in-pop {
+  from {
+    scale: 0;
+  }
+
+  to {
+    scale: 1;
+  }
+}
+
+@keyframes rkui-plot-in-drop {
+  from {
+    translate: 0 calc(-1 * var(--rkui-plot-drop));
+    scale: 0.9 1.1;
+    animation-timing-function: ease-in;
+  }
+
+  55% {
+    translate: 0 0;
+    scale: 1.2 0.8;
+    animation-timing-function: ease-out;
+  }
+
+  78% {
+    translate: 0 calc(-1 * var(--rkui-plot-bounce));
+    scale: 0.95 1.05;
+    animation-timing-function: ease-in;
+  }
+
+  to {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes rkui-plot-in-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Every bar grows from the zero line at once, first, so a stack grows as one, and its shadows
+   with it. */
+.rkui-plot-in-grow {
+  --rkui-plot-order: 0;
+
+  transform-box: view-box;
+  transform-origin: 0 var(--rkui-plot-base);
+}
+
+.rkui-plot-in-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.rkui-plot-in-drop {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+/* Each layer's place in the stagger. The drawing holds the two axes first, then the layers. */
+.rkui-plot-svg > :nth-child(4) {
+  --rkui-plot-order: 1;
+}
+
+.rkui-plot-svg > :nth-child(n + 5) {
+  --rkui-plot-order: 2;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .rkui-plot {
+    --rkui-plot-entrance: 0.3s;
+  }
+
+  .rkui-plot-in {
+    --rkui-plot-start: calc(min(var(--rkui-plot-order, 0), 2) * var(--rkui-stagger));
+
+    animation-duration: var(--rkui-plot-entrance);
+    animation-timing-function: linear;
+    animation-delay: var(--rkui-plot-start);
+    animation-fill-mode: backwards;
+  }
+
+  .rkui-plot-in-grow {
+    animation-timing-function: ease-out;
+  }
+
+  .rkui-plot-in-pop {
+    animation-duration: calc(var(--rkui-plot-entrance) / 2);
+    animation-timing-function: var(--rkui-ease-snap);
+  }
+
+  .rkui-plot-in-drop {
+    animation-delay: calc(var(--rkui-plot-at) * var(--rkui-plot-entrance));
+  }
+
+  /* An end dot and a label: in the last third of their layer's part. A whisker's mid dot sets
+     --rkui-plot-reach, how far up its stroke it sits, to pop as the stroke reaches it, but no
+     later than the last third. */
+  .rkui-plot-in-late {
+    animation-duration: calc(var(--rkui-plot-entrance) / 3);
+    animation-delay: calc(
+      var(--rkui-plot-start) + var(--rkui-plot-entrance) *
+        clamp(0, var(--rkui-plot-reach, 1), 2 / 3)
+    );
+  }
+
+  /* Waiting, or not yet seen by the script under table-init.js's mark: each mark holds the first
+     frame of its keyframes, as a plain style. */
+  .rkui-plot:is([data-rkui-entrance='waiting'], :root[data-rkui-tables] :not([data-rkui-entrance]))
+    .rkui-plot-in-draw {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.1;
+  }
+
+  .rkui-plot:is([data-rkui-entrance='waiting'], :root[data-rkui-tables] :not([data-rkui-entrance]))
+    .rkui-plot-in-wipe {
+    clip-path: inset(-4px calc(100% + 4px) -4px -4px);
+  }
+
+  .rkui-plot:is([data-rkui-entrance='waiting'], :root[data-rkui-tables] :not([data-rkui-entrance]))
+    .rkui-plot-in-grow {
+    scale: 1 0;
+  }
+
+  .rkui-plot:is([data-rkui-entrance='waiting'], :root[data-rkui-tables] :not([data-rkui-entrance]))
+    .rkui-plot-in-pop {
+    scale: 0;
+  }
+
+  .rkui-plot:is([data-rkui-entrance='waiting'], :root[data-rkui-tables] :not([data-rkui-entrance]))
+    .rkui-plot-in-fade {
+    opacity: 0;
+  }
+
+  .rkui-plot:is([data-rkui-entrance='waiting'], :root[data-rkui-tables] :not([data-rkui-entrance]))
+    .rkui-plot-in-drop {
+    translate: 0 calc(-1 * var(--rkui-plot-drop));
+  }
+
+  /* Arrived: each mark takes the keyframes its class names, in --rkui-plot-in. Their backwards
+     fill holds the first frame through each one's delay, so they take over from the hold. */
+  .rkui-plot[data-rkui-entrance='arrived'] .rkui-plot-in {
+    animation-name: var(--rkui-plot-in);
+  }
+
+  .rkui-plot-in-draw {
+    --rkui-plot-in: rkui-plot-in-draw;
+  }
+
+  .rkui-plot-in-wipe {
+    --rkui-plot-in: rkui-plot-in-wipe;
+  }
+
+  .rkui-plot-in-grow {
+    --rkui-plot-in: rkui-plot-in-grow;
+  }
+
+  .rkui-plot-in-pop {
+    --rkui-plot-in: rkui-plot-in-pop;
+  }
+
+  .rkui-plot-in-fade {
+    --rkui-plot-in: rkui-plot-in-fade;
+  }
+
+  .rkui-plot-in-drop {
+    --rkui-plot-in: rkui-plot-in-drop;
+  }
+}

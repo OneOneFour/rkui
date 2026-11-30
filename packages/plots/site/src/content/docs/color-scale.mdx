@@ -1,0 +1,129 @@
+---
+title: Colour scale
+description: The key to a stepped colour scale, and a dot filled with one of its steps.
+group: Keys
+order: 10
+component: ColorScale
+---
+
+import ApiReference from '@oneonefour/docs-kit/components/ApiReference.astro'
+import Demo from '@oneonefour/docs-kit/components/Demo.astro'
+import ColorScale from '@oneonefour/rkui-plots/components/color-scale/ColorScale.vue'
+import ScaleDot from '@oneonefour/rkui-plots/components/color-scale/ScaleDot.vue'
+import ScaleStep from '@oneonefour/rkui-plots/components/color-scale/ScaleStep.vue'
+import TextToCome from '@oneonefour/docs-kit/components/TextToCome.astro'
+
+<TextToCome />
+
+<Demo label="A sequential key with edge values" stack>
+  <ColorScale label="Rainfall" from="drier" to="wetter" style="max-inline-size: 24rem">
+    <ScaleStep step="seq-1" label="under 2 mm" edge="2 mm" />
+    <ScaleStep step="seq-3" label="2 to 5 mm" edge="5 mm" />
+    <ScaleStep step="seq-5" label="5 to 10 mm" edge="10 mm" />
+    <ScaleStep step="seq-7" label="10 to 20 mm" edge="20 mm" />
+    <ScaleStep step="seq-9" label="over 20 mm" />
+  </ColorScale>
+</Demo>
+
+## Edge values
+
+<TextToCome />
+
+<Demo label="Edge values with a second line" stack>
+  <ColorScale label="Depth" style="max-inline-size: 24rem">
+    <ScaleStep step="seq-2" label="under 10 cm" edge="10 cm" edgeNote="4 in" />
+    <ScaleStep step="seq-4" label="10 to 25 cm" edge="25 cm" edgeNote="10 in" />
+    <ScaleStep step="seq-6" label="25 to 50 cm" edge="50 cm" edgeNote="20 in" />
+    <ScaleStep step="seq-8" label="over 50 cm" />
+  </ColorScale>
+</Demo>
+
+## Labels under the steps
+
+<TextToCome />
+
+<Demo label="A key with a label under each step" stack>
+  <ColorScale label="Cover" labels style="max-inline-size: 24rem">
+    <ScaleStep step="seq-1" label="none" />
+    <ScaleStep step="seq-4" label="some" />
+    <ScaleStep step="seq-6" label="most" />
+    <ScaleStep step="seq-9" label="all" />
+  </ColorScale>
+</Demo>
+
+## Diverging
+
+<TextToCome />
+
+<Demo label="A diverging key" stack>
+  <ColorScale label="Anomaly, °C" from="colder" to="warmer" style="max-inline-size: 28rem">
+    <ScaleStep step="cold-5" label="2.5 or more below" edge="−2.5" />
+    <ScaleStep step="cold-3" label="1.5 to 2.5 below" edge="−1.5" />
+    <ScaleStep step="cold-1" label="0.5 to 1.5 below" edge="−0.5" />
+    <ScaleStep step="mid" label="within 0.5" edge="+0.5" />
+    <ScaleStep step="warm-1" label="0.5 to 1.5 above" edge="+1.5" />
+    <ScaleStep step="warm-3" label="1.5 to 2.5 above" edge="+2.5" />
+    <ScaleStep step="warm-5" label="2.5 or more above" />
+  </ColorScale>
+</Demo>
+
+## No value
+
+<TextToCome />
+
+<Demo label="A key with a step for no value" stack>
+  <ColorScale label="Votes" labels style="max-inline-size: 24rem">
+    <ScaleStep step="none" label="no data" />
+    <ScaleStep step="seq-3" label="few" />
+    <ScaleStep step="seq-6" label="some" />
+    <ScaleStep step="seq-9" label="many" />
+  </ColorScale>
+</Demo>
+
+## Categories
+
+<TextToCome />
+
+<Demo label="A key of categories" stack>
+  <ColorScale label="Land" labels style="max-inline-size: 24rem">
+    <ScaleStep hue="green" label="forest" />
+    <ScaleStep hue="yellow" label="farm" />
+    <ScaleStep hue="sky" label="water" />
+    <ScaleStep hue="#8a8f99" label="town" />
+  </ColorScale>
+</Demo>
+
+## Dots
+
+<TextToCome />
+
+<Demo label="Dots in a list" stack>
+  <p>
+    <ScaleDot step="warm-3" /> Well above
+  </p>
+  <p>
+    <ScaleDot step="mid" /> About the same
+  </p>
+  <p>
+    <ScaleDot step="cold-3" /> Well below
+  </p>
+  <p>
+    <ScaleDot empty /> Nothing to compare with yet
+  </p>
+  <p>
+    <ScaleDot missing /> No data
+  </p>
+</Demo>
+
+<Demo label="A dot with its own name">
+  <ScaleDot step="seq-7" label="Heavy" />
+  <ScaleDot hue="grape" label="Group B" />
+</Demo>
+
+## Reference
+
+<ApiReference component="ColorScale" />
+
+<ApiReference component="ScaleStep" />
+
+<ApiReference component="ScaleDot" />

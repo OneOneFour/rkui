@@ -1,0 +1,54 @@
+---
+title: Network
+description: Layers of linked nodes.
+group: Diagrams
+order: 51
+component: Network
+---
+
+import ApiReference from '@oneonefour/docs-kit/components/ApiReference.astro'
+import Demo from '@oneonefour/docs-kit/components/Demo.astro'
+import Network from '@oneonefour/rkui-plots/components/network/Network.vue'
+import NetworkLayer from '@oneonefour/rkui-plots/components/network/NetworkLayer.vue'
+import TextToCome from '@oneonefour/docs-kit/components/TextToCome.astro'
+
+<TextToCome />
+
+<Demo label="A small network" stack>
+  <Network label="A small network">
+    <NetworkLayer name="Input" size={3} hue="teal" />
+    <NetworkLayer name="Hidden" size={4} hue="yellow" />
+    <NetworkLayer name="Hidden" size={4} hue="yellow" />
+    <NetworkLayer name="Output" size={2} hue="coral" />
+  </Network>
+</Demo>
+
+## Layers
+
+<TextToCome />
+
+<Demo label="Layers of different sizes and colours" stack>
+  <Network label="A wide hidden layer">
+    <NetworkLayer name="In" size={2} />
+    <NetworkLayer name="Hidden" size={6} hue="sky" />
+    <NetworkLayer name="Out" size={1} hue="#8a8f99" />
+  </Network>
+</Demo>
+
+## The forward pass
+
+<TextToCome />
+
+## Lighting the links
+
+<TextToCome />
+
+## Reduced motion and pausing
+
+<TextToCome />
+
+## Reference
+
+<ApiReference component="Network" />
+
+<ApiReference component="NetworkLayer" />

@@ -1,4 +1,4 @@
-import { createStaticVNode, type VNode } from 'vue'
+import { Comment, createStaticVNode, Fragment, Text, type VNode } from 'vue'
 
 /**
  * The HTML of a slot that Astro rendered, or undefined for any other vnode. Astro hands a Vue
@@ -8,6 +8,32 @@ import { createStaticVNode, type VNode } from 'vue'
 export function slotHtml(vnode: VNode): string | undefined {
   const value = vnode.props?.value
   return typeof value === 'string' || value instanceof String ? String(value) : undefined
+}
+
+/** Whether a vnode renders nothing a reader would see: a comment or whitespace. */
+function isBlank(vnode: VNode): boolean {
+  return vnode.type === Comment || (vnode.type === Text && !String(vnode.children).trim())
+}
+
+/** A slot's vnodes in order, with fragments (`v-for`) opened up and blank ones left out. */
+export function slotVnodes(vnodes: VNode[]): VNode[] {
+  return vnodes.flatMap((vnode) => {
+    if (vnode.type === Fragment && Array.isArray(vnode.children)) {
+      return slotVnodes(vnode.children as VNode[])
+    }
+    return isBlank(vnode) ? [] : [vnode]
+  })
+}
+
+/**
+ * What's left of a slot's rendered HTML outside a group's children once the scripts and styles
+ * Astro may put at the front of a slot (to start framework components) and HTML comments are taken
+ * out. Empty when the slot held only the children.
+ */
+export function strayContent(outside: string): string {
+  return outside
+    .replaceAll(/<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '')
+    .trim()
 }
 
 /**

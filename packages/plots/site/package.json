@@ -1,0 +1,10 @@
+{
+  "name": "rkui-plots-site",
+  "private": true,
+  "description": "The rkui-plots docs site. Not a workspace: its packages come from the repository root.",
+  "type": "module",
+  "devDependencies": {
+    "@astrojs/mdx": "^8.1.2",
+    "@astrojs/vue": "^7.1.2"
+  }
+}

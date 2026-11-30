@@ -10,7 +10,47 @@ new entry and update DESIGN.md; don't rewrite the old one.
 
 ## Decisions
 
+### 2026-11-29
+
+**Heatmap entrance: the pop-in** (Rob). Chosen over the split-flap, each row turning down into
+place from its top edge, which is deleted. The first time a heatmap is seen, its cells pop in, in
+blocks of at most 160, in a ripple from the first cell: each block pops up out of the page with
+its own piece of the frame on its hard shadow, from 60% of its size, 6% past it and back. It
+looked better in Safari and Firefox.
+
+**Bars are flat unless `raised`** (Rob). PlotColumns and a PlotHistogram's bars are flat fills
+with their ink outline and no hard shadow. `raised` on the layer casts the shadow under its bars,
+as every bar did before. With `highlight` on the Plot, a lit flat series rises onto the hover
+shadow, so its shadow shows only while it is lit; a raised one rises from its resting shadow.
+Histogram dots never cast one.
+
+**A Plot's key lights its layers, with `highlight`** (Rob). It is opt-in: a Plot or a Pie with
+`highlight` lights a series while it, or its key line or end label, is hovered or focused; without
+it, nothing of this is drawn or written into the page, and there are no extra tab stops, so a plain
+plot weighs what it did. On a Plot, a lit layer pops out of the page onto the hover shadow: its
+bars, dots, area or points, or its line, thicker. The other layers stay as they are. Hovering a
+layer's marks lights its key line back. It is the Pie's way: CSS only, a raised copy of each layer
+hidden until it is lit, and the key line's swatch rising onto a small hard shadow. Each named
+layer is a tab stop in a list out of sight, with the focus band round its key line or end label.
+The Pie's slice highlight (2026-11-22) is opt-in the same way.
+
+**A Plot's layers share one x axis** (Rob). Everything inside a Plot mixes. Points and
+histograms sit on the same axis as the layers with a value per step, so a histogram can carry a
+PlotLine curve and a PlotMarker at its mean, and points a PlotLine fit through them. On a number
+axis, step i is `x-start + i × x-step`, and every other x on it is a number too: a PlotPoints'
+`x`, a histogram's values and bins, a PlotMarker's and a PlotNote's `x` (with `x-start` 0 and
+`x-step` 1, the defaults, a step's number is its index, as before). On a date or names axis a
+marker's and a note's `x` stays a step's index, and points and histograms, which need numbers,
+stop the build there. Column layers group at their steps and histograms at their bins, apart. A
+readout in a Plot with a histogram stops at each bin, reading a line at the bin's middle.
+
 ### 2026-11-22
+
+**DotStrip gives way to the histogram** (Rob). rkui-plots has a histogram, `PlotHistogram`, a
+Plot layer, so it has the Plot's axes, key, notes and readout. It counts values into bins of one
+round width, as bars or, with `dots`, as a stack of dots, one per value, that drop in like balls
+into a Galton board. DotStrip, a strip of dots on one axis, is deleted: it was hard to read and
+didn't come in. The histogram's dots take its place.
 
 **Progress takes the fill patterns** (Rob). Progress takes `pattern`, as the other patterned
 components do, with hatch when left out, so a bar looks as it did; `flat` wins over it. Its fill
@@ -30,6 +70,23 @@ a stat's and a plot's entrance starts once the element's top is a third of the w
 One too near the end of the page to rise that far starts once it is wholly in view, so it still
 plays. They started a tenth of the way up before (a quarter for a stat). One helper,
 `src/shared/first-seen.js`, decides it for the core and rkui-plots alike.
+
+### 2026-11-21
+
+**Plots ship as their own package** (Rob). This replaces "Data visualisation" (Gate 1b). Plots,
+colour scales and diagrams ship as `@oneonefour/rkui-plots`, in this repo (`packages/plots/`),
+versioned and released on their own, with tags `plots-v<version>` and a peer range on the core.
+Its docs are at `/rkui/plots/`. The core ships nothing chart-related. The old one-page styleguide
+(`/rkui/old/`) is gone from this repo; its copy is in `OneOneFour.github.io`, branch `redesign`.
+
+**Heatmap layout: side by side with ink gutters** (Rob). A, chosen over B, rounded tiles with gaps
+between them, each on its own short shadow. The cells sit in one ink frame on the hard shadow, the
+ink showing between them as gutters.
+
+**Sequential scale: navy, in nine steps from the bare tint** (Rob). A, navy, chosen over B, the
+vivid scale from yellow through green and teal to navy, which is dropped. The steps run evenly
+from `--rkui-navy-tint` itself to `--rkui-navy-deep` (`--rkui-plot-seq-1…9`, DESIGN §9); five
+steps are the odd ones.
 
 ### 2026-11-14
 
@@ -310,7 +367,8 @@ yet; see [Open decisions](#open-decisions).
 - **Joins move with inset offsets, not `translate`** (a finding): seen on the folder tabs, where a
   `translate` transition opened a hairline seam.
 - **Data visualisation:** nothing chart-related ships in this version of rkui (Rob: "just for
-  general vibe check"). The toon charts are the only look on the styleguide.
+  general vibe check"). The toon charts are the only look on the styleguide. Replaced on
+  2026-11-21: plots ship as their own package, `@oneonefour/rkui-plots`.
 
 ### Gate 1a: foundations (approved 2026-11-01)
 
@@ -390,9 +448,6 @@ quotes. Each pick is one small change that deletes the losing variant and update
 - [ ] Segmented control: pill, or deck. No pick recorded; both may stay as opt-ins.
 
 **Docs site only**
-- [ ] Heatmap layout: A side by side with ink gutters, or B tiles. ("Charts")
-- [ ] Sequential scale: A navy (`--rkui-seq-*`), or B vivid (`--rkui-seq-vivid-*`). ("Chart colours",
-  "Charts")
 - [ ] Exploded view: A no sticker, or B the single-outline sticker demo. ("Exploded view")
 - [ ] Exploded view: parts lose their shadows under the focus band (as built), or keep them.
 - [ ] Exploded view: an open assembly labels every part (as built), or only the hovered one.

@@ -1,0 +1,98 @@
+---
+title: Points
+description: A Plot layer of dots, each at its own x and y.
+group: Plots
+order: 23
+component: PlotPoints
+---
+
+import ApiReference from '@oneonefour/docs-kit/components/ApiReference.astro'
+import Demo from '@oneonefour/docs-kit/components/Demo.astro'
+import Plot from '@oneonefour/rkui-plots/components/plot/Plot.vue'
+import PlotLine from '@oneonefour/rkui-plots/components/plot/PlotLine.vue'
+import PlotPoints from '@oneonefour/rkui-plots/components/plot/PlotPoints.vue'
+import penguins from '../../data/penguins.json'
+import TextToCome from '@oneonefour/docs-kit/components/TextToCome.astro'
+
+export const of = (species, measure) =>
+  penguins[measure].filter((_, i) => penguins.species[i] === species)
+
+export const gentoo = of('Gentoo', 'bill_length_mm')
+  .map((x, i) => [x, of('Gentoo', 'body_mass_g')[i]])
+  .filter(([x, y]) => x !== null && y !== null)
+export const fit = (() => {
+  const mx = gentoo.reduce((a, [x]) => a + x, 0) / gentoo.length
+  const my = gentoo.reduce((a, [, y]) => a + y, 0) / gentoo.length
+  const sxy = gentoo.reduce((a, [x, y]) => a + (x - mx) * (y - my), 0)
+  const sxx = gentoo.reduce((a, [x]) => a + (x - mx) ** 2, 0)
+  return (x) => my + (sxy / sxx) * (x - mx)
+})()
+export const trend = Array.from({ length: 21 }, (_, i) => fit(40 + i))
+
+<TextToCome />
+
+<Demo label="Three points layers" stack>
+  <Plot
+    label="Bill length against bill depth of the Palmer penguins, by species"
+    unit="mm"
+    highlight
+  >
+    <PlotPoints
+      x={of('Adelie', 'bill_length_mm')}
+      y={of('Adelie', 'bill_depth_mm')}
+      label="Adelie"
+    />
+    <PlotPoints
+      x={of('Chinstrap', 'bill_length_mm')}
+      y={of('Chinstrap', 'bill_depth_mm')}
+      label="Chinstrap"
+    />
+    <PlotPoints
+      x={of('Gentoo', 'bill_length_mm')}
+      y={of('Gentoo', 'bill_depth_mm')}
+      label="Gentoo"
+    />
+  </Plot>
+</Demo>
+
+Data: the Palmer penguins (Horst, Hill and Gorman, 2020; CC0), from Gorman, Williams and Fraser (2014).
+
+## With a line
+
+<TextToCome />
+
+<Demo label="Points with a straight-line fit" stack>
+  <Plot
+    label="Body mass against bill length of the Gentoo penguins, with a straight-line fit"
+    x-label="Bill length, mm"
+    y-label="Body mass, g"
+    x-start={40}
+  >
+    <PlotPoints x={gentoo.map(([x]) => x)} y={gentoo.map(([, y]) => y)} label="Gentoo" hue="navy" />
+    <PlotLine values={trend} label="Fit" />
+  </Plot>
+</Demo>
+
+Data: the Palmer penguins, as above.
+
+## The x axis
+
+<TextToCome />
+
+## Size
+
+<TextToCome />
+
+<Demo label="Dots in three sizes" stack>
+  <Plot label="Six points in three sizes">
+    <PlotPoints x={[1, 2, 3, 4, 5, 6]} y={[3, 5, 4, 7, 6, 8]} size={[3, 3, 6, 6, 9, 9]} />
+  </Plot>
+</Demo>
+
+## Labels
+
+<TextToCome />
+
+## Reference
+
+<ApiReference component="PlotPoints" />

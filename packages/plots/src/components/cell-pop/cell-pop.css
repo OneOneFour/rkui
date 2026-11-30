@@ -1,0 +1,93 @@
+/* The cells' pop, for Heatmap and CellGrid: hovering a cell, or focusing the value inside it,
+   raises a copy of it, a little larger, on the hard shadow, and shows its tooltip. The cell is a
+   .rkui-tooltip too, so Escape hides the tooltip (tooltip-enhance.js). The tooltip shows and goes
+   at once, so it follows the pointer from cell to cell. Near the ends of a row (--start, --end)
+   it opens inwards, so it stays over the plot.
+
+   <span class="rkui-plot-pop rkui-tooltip rkui-plot-fill-warm-2">
+     <span class="rkui-plot-pop-value rkui-visually-hidden" tabindex="0">+0.3 °C</span>
+     <span class="rkui-tooltip-bubble" aria-hidden="true"><strong>+0.3 °C</strong> 1950 Jan</span>
+   </span> */
+
+.rkui-plot-pop {
+  display: block;
+  forced-color-adjust: none;
+}
+
+/* The raised copy: the cell's own fill, grown past the gutters on every side */
+.rkui-plot-pop::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1.5 * var(--rkui-outline-width));
+  border: var(--rkui-outline-width) solid var(--rkui-line);
+  border-radius: calc(var(--rkui-radius) / 4);
+  background: inherit;
+  box-shadow: var(--rkui-shadow-hover);
+  visibility: hidden;
+  scale: 0.7;
+  translate: calc(-1 * var(--rkui-lift-offset-x)) calc(-1 * var(--rkui-lift-offset-y));
+  pointer-events: none;
+  transition: scale var(--rkui-duration-spring) var(--rkui-ease-snap);
+}
+
+/* Over its neighbours while it pops, with its tooltip. The focused copy takes the focus band at
+   once, as the band never animates. */
+.rkui-plot-pop:has(:focus-visible) {
+  z-index: 1;
+}
+
+.rkui-plot-pop:has(:focus-visible)::before {
+  visibility: visible;
+  scale: 1;
+  outline: var(--rkui-focus-width) solid var(--rkui-focus);
+  box-shadow: none;
+  transition: none;
+}
+
+@media (hover: hover) {
+  .rkui-plot-pop:hover {
+    z-index: 1;
+  }
+
+  .rkui-plot-pop:hover::before {
+    visibility: visible;
+    scale: 1;
+  }
+}
+
+/* The tooltip takes no room while it is hidden, so the ones near the page's edge don't widen it.
+   It takes forced colours, which the cell turns off for its fill. */
+.rkui-plot-pop > .rkui-tooltip-bubble {
+  display: none;
+  forced-color-adjust: auto;
+}
+
+.rkui-plot-pop:is(:hover, :has(:focus-visible)) > .rkui-tooltip-bubble {
+  display: block;
+}
+
+/* Opening inwards: the bubble's start (or end) is 1rem short of the cell's middle, and its tail is
+   over the middle, 1rem in from that end. Placed with logical insets and no translate, so they
+   open the right way in right-to-left text too. The tail's inset takes off half its width
+   (0.625rem, tooltip.css), so its middle is the one 1rem in. */
+.rkui-plot-pop--start:is(:hover, :has(:focus-visible)) > .rkui-tooltip-bubble {
+  inset-inline-start: calc(50% - 1rem);
+  translate: 0 0;
+}
+
+.rkui-plot-pop--end:is(:hover, :has(:focus-visible)) > .rkui-tooltip-bubble {
+  inset-inline-start: auto;
+  inset-inline-end: calc(50% - 1rem);
+  translate: 0 0;
+}
+
+.rkui-plot-pop--start > .rkui-tooltip-bubble::before {
+  inset-inline-start: calc(1rem - 0.625rem / 2);
+  translate: 0 -50%;
+}
+
+.rkui-plot-pop--end > .rkui-tooltip-bubble::before {
+  inset-inline-start: auto;
+  inset-inline-end: calc(1rem - 0.625rem / 2);
+  translate: 0 -50%;
+}

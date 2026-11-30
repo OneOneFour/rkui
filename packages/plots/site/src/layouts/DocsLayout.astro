@@ -1,0 +1,151 @@
+---
+/**
+ * The rkui-plots docs site's page frame for every docs page: the top bar (the site's logo, the
+ * version, a link to another docs site when the site names one, search, the theme switch and a
+ * settings drawer for the palette, shadow, highlight and scroll dots), the sidebar of pages and
+ * the content column. Only the content column is indexed for search (`data-pagefind-body`). The
+ * logo is SiteLogo.astro, in the top bar and large on the home page. The rkui site has its own
+ * layout (site/src/layouts/DocsLayout.astro), from the same docs kit parts.
+ *
+ * @param page the docs page being shown; its title and description head the content
+ */
+// KaTeX's stylesheet comes first, so rkui's maths styles win.
+import 'katex/dist/katex.min.css'
+import '@oneonefour/rkui/styles.css'
+import '@oneonefour/docs-kit/styles/docs.css'
+import ThemeToggle from '@oneonefour/rkui/components/theme-toggle/ThemeToggle.vue'
+import Badge from '@oneonefour/rkui/components/badge/Badge.vue'
+import Button from '@oneonefour/rkui/components/button/Button.vue'
+import Drawer from '@oneonefour/rkui/components/drawer/Drawer.vue'
+import GearIcon from '@oneonefour/rkui/icons/gear.vue'
+import GitBranchIcon from '@oneonefour/rkui/icons/git-branch.vue'
+import TopBar from '@oneonefour/rkui/components/topbar/TopBar.vue'
+import HelperBadge from '@oneonefour/docs-kit/components/HelperBadge.astro'
+import JsBadge from '@oneonefour/docs-kit/components/JsBadge.astro'
+import Search from '@oneonefour/docs-kit/components/Search.astro'
+import Sidebar from '@oneonefour/docs-kit/components/Sidebar.astro'
+import { gitBranch } from '@oneonefour/docs-kit/lib/git-branch.js'
+import { link, type DocsPage } from '@oneonefour/docs-kit/lib/pages'
+import site from 'docs-site'
+import SettingSwitch from '../components/SettingSwitch.astro'
+import SiteLogo from '../components/SiteLogo.astro'
+import type { ComponentProps } from 'astro/types'
+
+interface Props {
+  page: DocsPage
+}
+
+const { page } = Astro.props
+const { title, description, component } = page.data
+const branch = gitBranch()
+
+// The settings drawer's switches (SettingSwitch.astro, the site's own control on rkui's settings
+// API), each under its name and a note on when it shows. The rkui() integration puts the stored
+// choices back before first paint (the docs kit's docs-config.js).
+const switches: {
+  setting: ComponentProps<typeof SettingSwitch>['setting']
+  name: string
+  note?: string
+}[] = [
+  { setting: 'palette', name: 'Palette' },
+  { setting: 'shadow', name: 'Shadow', note: 'in dark mode' },
+  { setting: 'highlight', name: 'Highlight', note: 'in dark mode' },
+  { setting: 'dots', name: 'Scroll dots' },
+]
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="" />
+    <link rel="icon" type="image/x-icon" href={link('favicon.ico')} />
+    <title>{title} · {site.name}</title>
+  </head>
+  <body>
+    <TopBar flush class="docs-topbar">
+      <SiteLogo />
+      <Badge tint title="The version these docs describe">
+        v{site.version}
+      </Badge>
+      {branch && (
+        <Badge hue="green" title="The git branch these docs were built from">
+          <GitBranchIcon class="rkui-icon" /> {branch}
+        </Badge>
+      )}
+      {site.other && (
+        <Button small unfilled href={site.other.href}>
+          {site.other.name}
+        </Button>
+      )}
+      <Search />
+      <div class="docs-switches">
+        <ThemeToggle client:visible />
+        <Button
+          unfilled
+          popovertarget="docs-settings"
+          aria-label="Settings"
+          class="docs-settings-button"
+        >
+          <GearIcon class="rkui-icon" /> <span class="docs-settings-word">Settings</span>
+        </Button>
+        <Drawer label="Settings" remote overlay id="docs-settings" class="docs-settings">
+          <div class="docs-settings-body">
+            {switches.map(({ setting, name, note }) => (
+              <div>
+                <p class="docs-mode-name" aria-hidden="true">
+                  {name} {note && <span class="docs-mode-note">{note}</span>}
+                </p>
+                <SettingSwitch setting={setting} legend={note ? `${name}, ${note}` : name} />
+              </div>
+            ))}
+            <Button small unfilled popovertarget="docs-settings" popovertargetaction="hide">
+              Close
+            </Button>
+          </div>
+        </Drawer>
+      </div>
+    </TopBar>
+
+    <div class="docs-frame">
+      <aside class="docs-sidebar">
+        <Sidebar current={page.id} label="Pages" />
+      </aside>
+
+      <main class="docs-main">
+        <!-- On narrow screens the sidebar folds into this menu above the content. -->
+        <details class="docs-menu">
+          <!-- Button's classes by hand: no component renders a <summary>. -->
+          <summary class="rkui-button rkui-button--small">Pages</summary>
+          <Sidebar current={page.id} label="Pages menu" />
+        </details>
+
+        <article data-pagefind-body>
+          {page.id === 'index' && <SiteLogo home />}
+          <h1>{title}</h1>
+          {component && (
+            <div class="docs-chips">
+              <JsBadge component={component} />
+              <HelperBadge component={component} />
+            </div>
+          )}
+          <p class="docs-lede">{description}</p>
+          <slot />
+        </article>
+      </main>
+    </div>
+    <script is:inline>
+      // The browser bar takes the page's own background, so it follows the theme and palette
+      // switches as well as the OS setting.
+      const themeColor = document.querySelector('meta[name="theme-color"]')
+      const syncThemeColor = () => {
+        themeColor.content = getComputedStyle(document.body).backgroundColor
+      }
+      syncThemeColor()
+      new MutationObserver(syncThemeColor).observe(document.documentElement, { attributes: true })
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncThemeColor)
+    </script>
+  </body>
+</html>

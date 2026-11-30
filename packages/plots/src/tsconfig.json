@@ -1,0 +1,13 @@
+{
+  // Type-checks the plot components (`vue-tsc -p packages/plots/src`, part of `npm run build`),
+  // and the scripts they import. Same settings as the core's src/tsconfig.json.
+  "extends": "../../../src/tsconfig.json",
+  "compilerOptions": {
+    // The core's helpers are imported by their package path, which names the file:
+    // `@oneonefour/rkui/shared/hues.ts`.
+    "allowImportingTsExtensions": true,
+    // ES2023 for Intl's `signDisplay: 'negative'` (scale.ts), in every current browser.
+    "lib": ["es2023", "dom", "dom.iterable"]
+  },
+  "include": ["**/*.vue", "**/*.ts", "**/*.js"]
+}

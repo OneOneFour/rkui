@@ -1,0 +1,104 @@
+---
+title: Graph
+description: Nodes joined by edges, laid out by themselves.
+group: Diagrams
+order: 52
+component: Graph
+---
+
+import ApiReference from '@oneonefour/docs-kit/components/ApiReference.astro'
+import Demo from '@oneonefour/docs-kit/components/Demo.astro'
+import Graph from '@oneonefour/rkui-plots/components/graph/Graph.vue'
+import GraphEdge from '@oneonefour/rkui-plots/components/graph/GraphEdge.vue'
+import GraphNode from '@oneonefour/rkui-plots/components/graph/GraphNode.vue'
+import TextToCome from '@oneonefour/docs-kit/components/TextToCome.astro'
+
+<TextToCome />
+
+<Demo label="Dijkstra's shortest path from A to F" stack>
+  <Graph label="Shortest path from A to F" directed run="A C B D E F" path="A C B D F">
+    <GraphNode id="A" hue="teal">A</GraphNode>
+    <GraphNode id="B">B</GraphNode>
+    <GraphNode id="C">C</GraphNode>
+    <GraphNode id="D">D</GraphNode>
+    <GraphNode id="E">E</GraphNode>
+    <GraphNode id="F" hue="green">F</GraphNode>
+    <GraphEdge from="A" to="B" weight={4} />
+    <GraphEdge from="A" to="C" weight={2} />
+    <GraphEdge from="C" to="B" weight={1} />
+    <GraphEdge from="B" to="D" weight={5} />
+    <GraphEdge from="C" to="D" weight={8} />
+    <GraphEdge from="C" to="E" weight={10} />
+    <GraphEdge from="D" to="E" weight={2} />
+    <GraphEdge from="D" to="F" weight={6} />
+    <GraphEdge from="E" to="F" weight={5} />
+  </Graph>
+</Demo>
+
+## Nodes and edges
+
+<TextToCome />
+
+<Demo label="An undirected graph with weights" stack>
+  <Graph label="Walking times in minutes">
+    <GraphNode id="home" hue="teal">Home</GraphNode>
+    <GraphNode id="shop">Shop</GraphNode>
+    <GraphNode id="park" hue="green">Park</GraphNode>
+    <GraphNode id="school">School</GraphNode>
+    <GraphNode id="library" hue="sky">Library</GraphNode>
+    <GraphNode id="station">Station</GraphNode>
+    <GraphEdge from="home" to="shop" weight={5} />
+    <GraphEdge from="home" to="park" weight={8} />
+    <GraphEdge from="shop" to="school" weight={6} />
+    <GraphEdge from="park" to="school" weight={4} />
+    <GraphEdge from="park" to="library" weight={7} />
+    <GraphEdge from="school" to="station" weight={9} />
+    <GraphEdge from="library" to="station" weight={3} />
+  </Graph>
+</Demo>
+
+## Directed edges
+
+<TextToCome />
+
+<Demo label="A directed graph, with edges both ways between two nodes" stack>
+  <Graph label="Writing a page" directed>
+    <GraphNode id="plan" hue="teal">Plan</GraphNode>
+    <GraphNode id="write">Write</GraphNode>
+    <GraphNode id="review" hue="lilac">Review</GraphNode>
+    <GraphNode id="publish" hue="green">Publish</GraphNode>
+    <GraphEdge from="plan" to="write" />
+    <GraphEdge from="write" to="review" />
+    <GraphEdge from="review" to="write" />
+    <GraphEdge from="review" to="publish" />
+    <GraphEdge from="plan" to="review" />
+  </Graph>
+</Demo>
+
+## Layout
+
+<TextToCome />
+
+## The run and the path
+
+<TextToCome />
+
+## Lighting the edges
+
+<TextToCome />
+
+## Reduced motion and pausing
+
+<TextToCome />
+
+## Accessibility
+
+<TextToCome />
+
+## Reference
+
+<ApiReference component="Graph" />
+
+<ApiReference component="GraphNode" />
+
+<ApiReference component="GraphEdge" />

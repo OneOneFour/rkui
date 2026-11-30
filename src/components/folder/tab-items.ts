@@ -58,13 +58,3 @@ export function readTabs(html: string | undefined): { tabs: TabItem[]; outside: 
   outside += slot.slice(afterLastTab)
   return { tabs, outside }
 }
-
-/**
- * What's left of `outside` once the scripts and styles Astro may put at the front of a slot (to
- * start framework components) and HTML comments are taken out. Empty when the slot held only tabs.
- */
-export function strayContent(outside: string): string {
-  return outside
-    .replaceAll(/<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '')
-    .trim()
-}

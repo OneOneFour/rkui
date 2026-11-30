@@ -1,0 +1,99 @@
+---
+title: Labels
+description: A Plot's axis titles, and how it names its layers.
+group: Plots
+order: 27
+---
+
+import ApiReference from '@oneonefour/docs-kit/components/ApiReference.astro'
+import Demo from '@oneonefour/docs-kit/components/Demo.astro'
+import TextToCome from '@oneonefour/docs-kit/components/TextToCome.astro'
+import Plot from '@oneonefour/rkui-plots/components/plot/Plot.vue'
+import PlotLine from '@oneonefour/rkui-plots/components/plot/PlotLine.vue'
+import co2 from '../../data/co2-monthly.json'
+
+<TextToCome />
+
+## Labels at the ends
+
+<Demo label="The default: labels at the lines' ends and the unit on the top tick" stack>
+  <Plot
+    label="Carbon dioxide at Mauna Loa, monthly, 1990 to 2025"
+    unit="ppm"
+    start="1990-01-01"
+    interval="month"
+    highlight
+  >
+    <PlotLine values={co2.mean_ppm} label="Monthly mean" />
+    <PlotLine values={co2.deseasonalized_ppm} label="Trend" hue="navy" />
+  </Plot>
+</Demo>
+
+Data: Mauna Loa monthly mean CO₂ and its de-seasonalised trend, from NOAA's Global Monitoring
+Laboratory (Dr. Xin Lan) and the Scripps Institution of Oceanography (Dr. Ralph Keeling).
+
+<TextToCome />
+
+## Axis titles
+
+<Demo label="An x axis title and a y axis title" stack>
+  <Plot
+    label="Carbon dioxide at Mauna Loa, monthly, 1990 to 2025"
+    start="1990-01-01"
+    interval="month"
+    x-label="Month"
+    y-label="Carbon dioxide, parts per million"
+  >
+    <PlotLine values={co2.mean_ppm} label="Monthly mean" />
+    <PlotLine values={co2.deseasonalized_ppm} label="Trend" hue="navy" />
+  </Plot>
+</Demo>
+
+Data: Mauna Loa monthly mean CO₂ and its de-seasonalised trend, from NOAA's Global Monitoring
+Laboratory (Dr. Xin Lan) and the Scripps Institution of Oceanography (Dr. Ralph Keeling).
+
+<TextToCome />
+
+## A key
+
+<Demo label="Every layer named in a key above the plot" stack>
+  <Plot
+    label="Carbon dioxide at Mauna Loa, monthly, 1990 to 2025"
+    unit="ppm"
+    start="1990-01-01"
+    interval="month"
+    legend="key"
+  >
+    <PlotLine values={co2.mean_ppm} label="Monthly mean" />
+    <PlotLine values={co2.deseasonalized_ppm} label="Trend" hue="navy" />
+  </Plot>
+</Demo>
+
+Data: Mauna Loa monthly mean CO₂ and its de-seasonalised trend, from NOAA's Global Monitoring
+Laboratory (Dr. Xin Lan) and the Scripps Institution of Oceanography (Dr. Ralph Keeling).
+
+<TextToCome />
+
+## No labels
+
+<Demo label="No key and no end labels" stack>
+  <Plot
+    label="Carbon dioxide at Mauna Loa, monthly, 1990 to 2025"
+    unit="ppm"
+    start="1990-01-01"
+    interval="month"
+    legend="none"
+  >
+    <PlotLine values={co2.mean_ppm} label="Monthly mean" />
+    <PlotLine values={co2.deseasonalized_ppm} label="Trend" hue="navy" />
+  </Plot>
+</Demo>
+
+Data: Mauna Loa monthly mean CO₂ and its de-seasonalised trend, from NOAA's Global Monitoring
+Laboratory (Dr. Xin Lan) and the Scripps Institution of Oceanography (Dr. Ralph Keeling).
+
+<TextToCome />
+
+## Reference
+
+<ApiReference component="Plot" />

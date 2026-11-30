@@ -1,5 +1,5 @@
-import { Comment, Fragment, Text, type VNode } from 'vue'
-import { slotHtml } from '../../shared/slot-html'
+import type { VNode } from 'vue'
+import { slotHtml, slotVnodes } from '../../shared/slot-html'
 import { readTabs } from './tab-items'
 import Tab from './Tab.vue'
 
@@ -21,21 +21,6 @@ interface SlotParts {
   outside: VNode[]
   /** What was outside the tabs in MDX or .astro, as HTML. */
   outsideHtml: string
-}
-
-/** Whether a vnode renders nothing a reader would see: a comment or whitespace. */
-function isBlank(vnode: VNode): boolean {
-  return vnode.type === Comment || (vnode.type === Text && !String(vnode.children).trim())
-}
-
-/** A slot's vnodes in order, with fragments (`v-for`) opened up and blank ones left out. */
-function slotVnodes(vnodes: VNode[]): VNode[] {
-  return vnodes.flatMap((vnode) => {
-    if (vnode.type === Fragment && Array.isArray(vnode.children)) {
-      return slotVnodes(vnode.children as VNode[])
-    }
-    return isBlank(vnode) ? [] : [vnode]
-  })
 }
 
 /** A Tab read from its vnode's props and slot. `selected` alone arrives as ''. */

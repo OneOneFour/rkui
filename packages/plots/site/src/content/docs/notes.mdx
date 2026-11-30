@@ -1,0 +1,116 @@
+---
+title: Notes
+description: A Plot child of a small card over the plot, pointing at a step and value.
+group: Plots
+order: 26
+component: PlotNote
+---
+
+import ApiReference from '@oneonefour/docs-kit/components/ApiReference.astro'
+import Demo from '@oneonefour/docs-kit/components/Demo.astro'
+import TextToCome from '@oneonefour/docs-kit/components/TextToCome.astro'
+import Plot from '@oneonefour/rkui-plots/components/plot/Plot.vue'
+import PlotFan from '@oneonefour/rkui-plots/components/plot/PlotFan.vue'
+import PlotLine from '@oneonefour/rkui-plots/components/plot/PlotLine.vue'
+import PlotNote from '@oneonefour/rkui-plots/components/plot/PlotNote.vue'
+import PlotReadout from '@oneonefour/rkui-plots/components/plot/PlotReadout.vue'
+import park from '../../data/central-park-tmax.json'
+import { parkDays } from '../../examples/plot/park-days.js'
+
+<TextToCome />
+
+## A note
+
+<Demo label="A note at the year's hottest day" stack>
+  <Plot
+    label="Daily high temperature in Central Park, 2025, against 1991–2020"
+    unit="°C"
+    start="2025-01-01"
+    interval="day"
+  >
+    <PlotFan
+      bands={[
+        [park.p10_c, park.p90_c],
+        [park.p25_c, park.p75_c],
+      ]}
+      median={park.p50_c}
+      label="1991–2020"
+    />
+    <PlotLine values={park.recent_c} label="2025" hue="coral" />
+    <PlotNote x={174} y={37.2}>
+      <strong>24 June:</strong> 37 °C
+    </PlotNote>
+  </Plot>
+</Demo>
+
+Data: daily maximum temperature at New York Central Park, from NOAA's GHCN-Daily (Menne and
+others, 2012).
+
+<TextToCome />
+
+## Near the edges
+
+<Demo label="Notes near the plot's ends" stack>
+  <Plot
+    label="Daily high temperature in Central Park, 2025, against 1991–2020"
+    unit="°C"
+    start="2025-01-01"
+    interval="day"
+  >
+    <PlotFan
+      bands={[
+        [park.p10_c, park.p90_c],
+        [park.p25_c, park.p75_c],
+      ]}
+      median={park.p50_c}
+      label="1991–2020"
+    />
+    <PlotLine values={park.recent_c} label="2025" hue="coral" />
+    <PlotNote x={20} y={-7.1}>
+      21 January: −7 °C
+    </PlotNote>
+    <PlotNote x={364} y={0.6}>
+      31 December: 1 °C
+    </PlotNote>
+  </Plot>
+</Demo>
+
+Data: daily maximum temperature at New York Central Park, from NOAA's GHCN-Daily (Menne and
+others, 2012).
+
+<TextToCome />
+
+## With a readout
+
+<Demo label="A note on a plot with a readout" stack>
+  <Plot
+    client:visible
+    label="Daily high temperature in Central Park, 2025, against 1991–2020"
+    unit="°C"
+    start="2025-01-01"
+    interval="day"
+  >
+    <PlotFan
+      bands={[
+        [park.p10_c, park.p90_c],
+        [park.p25_c, park.p75_c],
+      ]}
+      median={park.p50_c}
+      label="1991–2020"
+    />
+    <PlotLine values={park.recent_c} label="2025" hue="coral" />
+    <PlotNote x={174} y={37.2}>
+      <strong>24 June:</strong> 37 °C
+    </PlotNote>
+    <PlotReadout label="Daily high, day by day" lines={parkDays} start={174} />
+  </Plot>
+</Demo>
+
+Data: daily maximum temperature at New York Central Park, from NOAA's GHCN-Daily (Menne and
+others, 2012).
+
+<TextToCome />
+
+## Reference
+
+<ApiReference component="PlotNote" />

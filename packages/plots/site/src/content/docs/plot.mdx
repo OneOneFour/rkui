@@ -1,0 +1,180 @@
+---
+title: Plot
+description: Values along an x axis, as lines, bands, fans, whiskers and markers.
+group: Plots
+order: 20
+component: Plot
+---
+
+import ApiReference from '@oneonefour/docs-kit/components/ApiReference.astro'
+import Demo from '@oneonefour/docs-kit/components/Demo.astro'
+import Plot from '@oneonefour/rkui-plots/components/plot/Plot.vue'
+import PlotBand from '@oneonefour/rkui-plots/components/plot/PlotBand.vue'
+import PlotFan from '@oneonefour/rkui-plots/components/plot/PlotFan.vue'
+import PlotLine from '@oneonefour/rkui-plots/components/plot/PlotLine.vue'
+import PlotMarker from '@oneonefour/rkui-plots/components/plot/PlotMarker.vue'
+import PlotReadout from '@oneonefour/rkui-plots/components/plot/PlotReadout.vue'
+import PlotWhisker from '@oneonefour/rkui-plots/components/plot/PlotWhisker.vue'
+import co2 from '../../data/co2-monthly.json'
+import gistemp from '../../data/gistemp-monthly.json'
+import park from '../../data/central-park-tmax.json'
+import { parkDays } from '../../examples/plot/park-days.js'
+import TextToCome from '@oneonefour/docs-kit/components/TextToCome.astro'
+
+<TextToCome />
+
+<Demo label="A fan of the usual range, this year's line and a marker" stack>
+  <Plot
+    label="Daily high temperature in Central Park, 2025, against 1991–2020"
+    unit="°C"
+    start="2025-01-01"
+    interval="day"
+  >
+    <PlotFan
+      bands={[
+        [park.p10_c, park.p90_c],
+        [park.p25_c, park.p75_c],
+      ]}
+      median={park.p50_c}
+      label="1991–2020"
+    />
+    <PlotLine values={park.recent_c} label="2025" hue="coral" />
+    <PlotMarker x={180} label="30 June" />
+  </Plot>
+</Demo>
+
+Data: New York Central Park daily maximum temperature, NOAA GHCN-Daily (Menne and others, 2012).
+
+## Sizes
+
+<TextToCome />
+
+## Lines
+
+<TextToCome />
+
+<Demo label="Two lines on a monthly date axis" stack>
+  <Plot
+    label="Carbon dioxide at Mauna Loa, monthly, 1990 to 2025"
+    unit="ppm"
+    start="1990-01-01"
+    interval="month"
+  >
+    <PlotLine values={co2.mean_ppm} label="Monthly mean" />
+    <PlotLine values={co2.deseasonalized_ppm} label="Trend" hue="navy" />
+  </Plot>
+</Demo>
+
+Data: Mauna Loa monthly mean CO₂, NOAA Global Monitoring Laboratory (Dr. Xin Lan) and the Scripps Institution of Oceanography (Dr. Ralph Keeling).
+
+<Demo label="A smooth line with gaps and an end dot" stack>
+  <Plot label="Scores by round" x-start={1}>
+    <PlotLine
+      values={[3, 5, 4, null, 6, null, 7, 9, 8, 11, 10, 12]}
+      label="Ours"
+      curve="smooth"
+      dot
+    />
+    <PlotLine values={[2, 3, 3, 4, 4, 5, 5, 6, 6, 7]} label="Theirs" />
+  </Plot>
+</Demo>
+
+## The x axis
+
+<TextToCome />
+
+## The y axis
+
+<TextToCome />
+
+## Bands
+
+<TextToCome />
+
+<Demo label="A quiet band behind a line" stack>
+  <Plot
+    label="Daily high temperature in Central Park, 2025, against the usual range"
+    unit="°C"
+    start="2025-01-01"
+  >
+    <PlotBand low={park.p10_c} high={park.p90_c} label="Usual range" />
+    <PlotLine values={park.recent_c} label="2025" />
+  </Plot>
+</Demo>
+
+Data: NOAA GHCN-Daily, Central Park (Menne and others, 2012).
+
+## Fans
+
+<TextToCome />
+
+## Whiskers
+
+<TextToCome />
+
+<Demo label="Whiskers on a yearly date axis" stack>
+  <Plot
+    label="Global temperature anomaly, each year's monthly range and mean, 1996 to 2025"
+    unit="°C"
+    format={{ signDisplay: 'exceptZero' }}
+    start="1996-01-01"
+    interval="year"
+  >
+    <PlotWhisker
+      low={gistemp.anomaly_c_by_month.slice(-30).map((months) => Math.min(...months))}
+      high={gistemp.anomaly_c_by_month.slice(-30).map((months) => Math.max(...months))}
+      mid={gistemp.anomaly_c_by_month
+        .slice(-30)
+        .map((months) => months.reduce((sum, month) => sum + month) / 12)}
+      label="Monthly range"
+    />
+  </Plot>
+</Demo>
+
+Data: NASA GISTEMP v4 global land-ocean temperature anomaly (GISTEMP Team, 2026; Lenssen and others, 2024).
+
+## Readout
+
+<TextToCome />
+
+<Demo label="A readout of each day, over a fan and a line" stack>
+  <Plot
+    client:visible
+    label="Daily high temperature in Central Park, 2025, against 1991–2020"
+    unit="°C"
+    start="2025-01-01"
+  >
+    <PlotFan
+      bands={[
+        [park.p10_c, park.p90_c],
+        [park.p25_c, park.p75_c],
+      ]}
+      median={park.p50_c}
+      label="1991–2020"
+    />
+    <PlotLine values={park.recent_c} label="2025" hue="coral" />
+    <PlotReadout label="Daily high in Central Park, day by day" lines={parkDays} start={70} />
+  </Plot>
+</Demo>
+
+Data: NOAA GHCN-Daily, Central Park (Menne and others, 2012).
+
+## In a page
+
+<TextToCome />
+
+## Reference
+
+<ApiReference component="Plot" />
+
+<ApiReference component="PlotLine" />
+
+<ApiReference component="PlotBand" />
+
+<ApiReference component="PlotFan" />
+
+<ApiReference component="PlotWhisker" />
+
+<ApiReference component="PlotMarker" />
+
+<ApiReference component="PlotReadout" />

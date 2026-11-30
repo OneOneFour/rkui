@@ -1,0 +1,661 @@
+/* Plot: marks in the toon style. A line is 3px over a 6px ink casing; bands are flat steps with an
+   ink edge; bars, areas and points are flat fills with an ink outline, and `raised` bars cast the
+   hard shadow; labels have a halo in the plot's background, so they read where they cross a mark.
+   Colours come from the plot tokens and the layer's --rkui-plot-hue, so dark mode is the tokens'
+   own swap. */
+
+/* As wide as its column: a container has no width of its own to give a flex or grid layout, which
+   would measure it at none, and shrink the drawing to nothing. */
+.rkui-plot {
+  container-type: inline-size;
+  inline-size: 100%;
+  color: var(--rkui-fg);
+  font-family: var(--rkui-font-body);
+  font-size: var(--rkui-step--1);
+}
+
+/* The page's HTML holds the plot at three sizes; the column's width picks the one shown. */
+.rkui-plot-stage--narrow,
+.rkui-plot-stage--medium {
+  display: none;
+}
+
+@container (width < 900px) {
+  .rkui-plot-stage--wide {
+    display: none;
+  }
+
+  .rkui-plot-stage--medium {
+    display: block;
+  }
+}
+
+@container (width < 560px) {
+  .rkui-plot-stage--medium {
+    display: none;
+  }
+
+  .rkui-plot-stage--narrow {
+    display: block;
+  }
+}
+
+/* A drawing's stage holds its readout, if it has one, over the drawing. */
+.rkui-plot-stage {
+  position: relative;
+  border-radius: calc(var(--rkui-radius) / 2);
+}
+
+/* Drawn at its own size, and only ever shrunk to fit the column. It isn't mirrored in
+   right-to-left text, and its labels are placed for left to right, so its text runs that way:
+   a text's `start` anchor is its left. */
+.rkui-plot-svg {
+  direction: ltr;
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+/* ---------- axes ---------- */
+
+.rkui-plot-grid {
+  stroke: var(--rkui-plot-grid);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.rkui-plot-axis {
+  stroke: var(--rkui-muted);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.rkui-plot-tick {
+  fill: var(--rkui-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* An axis title: the page's text colour, at the plot's size and weight, above the quiet ticks. */
+.rkui-plot-axis-title {
+  fill: var(--rkui-fg);
+}
+
+/* ---------- lines, dots and whiskers ---------- */
+
+.rkui-plot-casing {
+  fill: none;
+  stroke: var(--rkui-line);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rkui-plot-line {
+  fill: none;
+  stroke: var(--rkui-plot-hue);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rkui-plot-dot {
+  fill: var(--rkui-plot-hue);
+  stroke: var(--rkui-line);
+  stroke-width: var(--rkui-outline-width);
+}
+
+.rkui-plot-whisker-casing {
+  stroke: var(--rkui-line);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.rkui-plot-whisker {
+  stroke: var(--rkui-plot-hue);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* ---------- columns and points ---------- */
+
+.rkui-plot-column {
+  fill: var(--rkui-plot-hue);
+  stroke: var(--rkui-line);
+  stroke-width: var(--rkui-outline-width);
+  stroke-linejoin: round;
+}
+
+/* A bar's or a pie slice's hard shadow is two copies of it under every bar or slice, as a diagram
+   node's is (diagram.css), since Safari draws no CSS drop-shadow() on SVG shapes: the shadow at
+   the offset, on a copy widened by --rkui-outline-width in --rkui-shadow-edge (SHADOW_COPIES).
+   With data-shadow="color", each casts the shade of its hue (shadow-color.css); the copies carry
+   it, as --rkui-extrusion doesn't inherit. */
+.rkui-plot-shadow {
+  --rkui-shade-of: var(--rkui-plot-hue);
+  --rkui-extrusion: var(--rkui-shade);
+  fill: var(--rkui-shadow-color);
+  stroke: var(--rkui-shadow-color);
+  stroke-width: var(--rkui-outline-width);
+  stroke-linejoin: round;
+  translate: var(--rkui-shadow-offset-x) var(--rkui-shadow-offset-y);
+  /* Only the marks are hovered, not their shadows, which may lie under another layer's. */
+  pointer-events: none;
+}
+
+.rkui-plot-shadow--edge {
+  fill: var(--rkui-shadow-edge);
+  stroke: var(--rkui-shadow-edge);
+  stroke-width: calc(3 * var(--rkui-outline-width));
+}
+
+/* A point: a flat dot with an ink outline, so where dots overlap each still shows its edge. */
+.rkui-plot-point {
+  fill: var(--rkui-plot-hue);
+  stroke: var(--rkui-line);
+  stroke-width: 1.5;
+}
+
+/* An area: a flat fill with the ink outline, as a bar has. Stacked, each area's outline is drawn
+   after its fill, so the edge it shares with the area under it shows whole. */
+.rkui-plot-area {
+  fill: var(--rkui-plot-hue);
+  stroke: var(--rkui-line);
+  stroke-width: var(--rkui-outline-width);
+  stroke-linejoin: round;
+}
+
+/* ---------- bands ---------- */
+
+/* A quiet band: the muted colour's outer step, with a thin edge that stands off the page. */
+.rkui-plot-band {
+  fill: var(--rkui-plot-quiet-outer);
+  stroke: var(--rkui-plot-quiet-edge);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+/* A fan's bands, cut out like a sticker: the outer band's ink edge is its silhouette, 2.5px; the
+   inner bands get a finer 1.25px edge. */
+.rkui-plot-fan-band {
+  fill: var(--rkui-plot-fan-outer);
+  stroke: var(--rkui-line);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.rkui-plot-fan-band--inner {
+  fill: var(--rkui-plot-fan-inner);
+  stroke-width: 1.25;
+}
+
+/* ---------- labels and markers ---------- */
+
+/* A halo in the plot's background keeps a label readable where it crosses marks. */
+.rkui-plot-label {
+  fill: var(--rkui-fg);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--rkui-plot-bg, var(--rkui-surface));
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.rkui-plot-label--quiet {
+  fill: var(--rkui-muted);
+  font-weight: 400;
+}
+
+/* From a layer's end to its label, when spreading moved the label away */
+.rkui-plot-leader {
+  fill: none;
+  stroke: var(--rkui-muted);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.rkui-plot-rule {
+  stroke: var(--rkui-muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  shape-rendering: crispEdges;
+}
+
+/* ---------- a lit layer ---------- */
+
+/* Hovering a layer's marks, its line in the key or its end label, or focusing its line in the
+   key's list, lights every part of that layer: its raised copy, its key line or end label, and its
+   line in the list. Each part names its layer by number in data-rkui-plot-layer. CSS can't match
+   two elements by a number they share, so each number has a line here, for the first 16 layers
+   (LIT_LAYERS, layer-lift.ts). A lit part has --rkui-plot-lit: 1, and a focused one
+   --rkui-plot-focused: 1 as well; the rules below work from them. Hover counts only where the
+   pointer can hover. The other layers stay as they are. */
+@media (hover: hover) {
+  .rkui-plot:has([data-rkui-plot-layer='0']:hover) [data-rkui-plot-layer='0'],
+  .rkui-plot:has([data-rkui-plot-layer='1']:hover) [data-rkui-plot-layer='1'],
+  .rkui-plot:has([data-rkui-plot-layer='2']:hover) [data-rkui-plot-layer='2'],
+  .rkui-plot:has([data-rkui-plot-layer='3']:hover) [data-rkui-plot-layer='3'],
+  .rkui-plot:has([data-rkui-plot-layer='4']:hover) [data-rkui-plot-layer='4'],
+  .rkui-plot:has([data-rkui-plot-layer='5']:hover) [data-rkui-plot-layer='5'],
+  .rkui-plot:has([data-rkui-plot-layer='6']:hover) [data-rkui-plot-layer='6'],
+  .rkui-plot:has([data-rkui-plot-layer='7']:hover) [data-rkui-plot-layer='7'],
+  .rkui-plot:has([data-rkui-plot-layer='8']:hover) [data-rkui-plot-layer='8'],
+  .rkui-plot:has([data-rkui-plot-layer='9']:hover) [data-rkui-plot-layer='9'],
+  .rkui-plot:has([data-rkui-plot-layer='10']:hover) [data-rkui-plot-layer='10'],
+  .rkui-plot:has([data-rkui-plot-layer='11']:hover) [data-rkui-plot-layer='11'],
+  .rkui-plot:has([data-rkui-plot-layer='12']:hover) [data-rkui-plot-layer='12'],
+  .rkui-plot:has([data-rkui-plot-layer='13']:hover) [data-rkui-plot-layer='13'],
+  .rkui-plot:has([data-rkui-plot-layer='14']:hover) [data-rkui-plot-layer='14'],
+  .rkui-plot:has([data-rkui-plot-layer='15']:hover) [data-rkui-plot-layer='15'] {
+    --rkui-plot-lit: 1;
+  }
+}
+
+.rkui-plot:has([data-rkui-plot-layer='0']:focus-visible) [data-rkui-plot-layer='0'],
+.rkui-plot:has([data-rkui-plot-layer='1']:focus-visible) [data-rkui-plot-layer='1'],
+.rkui-plot:has([data-rkui-plot-layer='2']:focus-visible) [data-rkui-plot-layer='2'],
+.rkui-plot:has([data-rkui-plot-layer='3']:focus-visible) [data-rkui-plot-layer='3'],
+.rkui-plot:has([data-rkui-plot-layer='4']:focus-visible) [data-rkui-plot-layer='4'],
+.rkui-plot:has([data-rkui-plot-layer='5']:focus-visible) [data-rkui-plot-layer='5'],
+.rkui-plot:has([data-rkui-plot-layer='6']:focus-visible) [data-rkui-plot-layer='6'],
+.rkui-plot:has([data-rkui-plot-layer='7']:focus-visible) [data-rkui-plot-layer='7'],
+.rkui-plot:has([data-rkui-plot-layer='8']:focus-visible) [data-rkui-plot-layer='8'],
+.rkui-plot:has([data-rkui-plot-layer='9']:focus-visible) [data-rkui-plot-layer='9'],
+.rkui-plot:has([data-rkui-plot-layer='10']:focus-visible) [data-rkui-plot-layer='10'],
+.rkui-plot:has([data-rkui-plot-layer='11']:focus-visible) [data-rkui-plot-layer='11'],
+.rkui-plot:has([data-rkui-plot-layer='12']:focus-visible) [data-rkui-plot-layer='12'],
+.rkui-plot:has([data-rkui-plot-layer='13']:focus-visible) [data-rkui-plot-layer='13'],
+.rkui-plot:has([data-rkui-plot-layer='14']:focus-visible) [data-rkui-plot-layer='14'],
+.rkui-plot:has([data-rkui-plot-layer='15']:focus-visible) [data-rkui-plot-layer='15'] {
+  --rkui-plot-lit: 1;
+  --rkui-plot-focused: 1;
+}
+
+/* The raised copy: hidden until it is lit, then out towards the light, two lifts, on the hover
+   shadow, as a pie slice's copy is (pie.css): its shadow stays where the layer's own is, so the
+   copy stands the hover offset clear of it. It shows at once and rises on the snap; focused, it
+   is out at once. Under reduced motion, where the lift is 0, it stays in place on the hover
+   shadow. It shows only once the entrance is over, and is never hovered itself. */
+.rkui-plot-lift {
+  opacity: var(--rkui-plot-lit, 0);
+  pointer-events: none;
+  translate: calc(var(--rkui-plot-lit, 0) * -2 * var(--rkui-lift-offset-x))
+    calc(var(--rkui-plot-lit, 0) * -2 * var(--rkui-lift-offset-y));
+  transition: translate calc((1 - var(--rkui-plot-focused, 0)) * var(--rkui-duration-spring))
+    var(--rkui-ease-snap);
+}
+
+.rkui-plot:is([data-rkui-entrance='waiting'], [data-rkui-entrance='arrived']) .rkui-plot-lift {
+  display: none;
+}
+
+.rkui-plot-lift > .rkui-plot-shadow {
+  translate: calc(var(--rkui-shadow-dx) * var(--rkui-shadow-offset-hover))
+    calc(var(--rkui-shadow-dy) * var(--rkui-shadow-offset-hover));
+}
+
+/* A raised line is thicker. A line's shadow is a copy of its casing. */
+.rkui-plot-lift .rkui-plot-casing {
+  stroke-width: 8;
+}
+
+.rkui-plot-lift .rkui-plot-line {
+  stroke-width: 4.5;
+}
+
+.rkui-plot-shadow--line {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.rkui-plot-shadow--line.rkui-plot-shadow--edge {
+  stroke-width: calc(6px + 2 * var(--rkui-outline-width));
+}
+
+.rkui-plot-lift > .rkui-plot-shadow--line {
+  stroke-width: 8;
+}
+
+.rkui-plot-lift > .rkui-plot-shadow--line.rkui-plot-shadow--edge {
+  stroke-width: calc(8px + 2 * var(--rkui-outline-width));
+}
+
+/* A lit key line's swatch pops as its layer does: it rises two lifts towards the light onto the
+   hard shadow, which shows and grows from under it, on the snap. Under reduced motion it stays in
+   place and the shadow still shows. */
+.rkui-plot-key-swatch {
+  translate: calc(var(--rkui-plot-lit, 0) * -2 * var(--rkui-lift-offset-x))
+    calc(var(--rkui-plot-lit, 0) * -2 * var(--rkui-lift-offset-y));
+  transition: translate var(--rkui-duration-spring) var(--rkui-ease-snap);
+}
+
+.rkui-plot-key-shadow {
+  opacity: var(--rkui-plot-lit, 0);
+  translate: calc(
+      var(--rkui-plot-lit, 0) * (var(--rkui-shadow-offset-x) - 2 * var(--rkui-lift-offset-x))
+    )
+    calc(var(--rkui-plot-lit, 0) * (var(--rkui-shadow-offset-y) - 2 * var(--rkui-lift-offset-y)));
+  transition: translate var(--rkui-duration-spring) var(--rkui-ease-snap);
+}
+
+/* A lit label goes to the text colour, a quiet one too, and its leader to the text colour and
+   thicker, as a pie's label does. */
+[data-rkui-plot-layer] > .rkui-plot-label--quiet,
+.rkui-plot-label--quiet[data-rkui-plot-layer] {
+  fill: color-mix(in oklab, var(--rkui-fg) calc(var(--rkui-plot-lit, 0) * 100%), var(--rkui-muted));
+}
+
+.rkui-plot-leader[data-rkui-plot-layer] {
+  stroke: color-mix(
+    in oklab,
+    var(--rkui-fg) calc(var(--rkui-plot-lit, 0) * 100%),
+    var(--rkui-muted)
+  );
+  stroke-width: calc(1px + var(--rkui-plot-lit, 0) * 1px);
+}
+
+/* The focus band, round the focused layer's key line or end label: the list it is focused in is
+   out of sight. It never animates. */
+.rkui-plot-focus-band {
+  pointer-events: none;
+  fill: none;
+  stroke: var(--rkui-focus);
+  stroke-width: var(--rkui-focus-width);
+  opacity: var(--rkui-plot-focused, 0);
+}
+
+/* ---------- notes ---------- */
+
+/* A note's leader, over a halo in the plot's background so it shows where it crosses marks, and
+   a ring at its point in the card's fill. Their edges are the outline colour of things with no
+   fill, as the card's is, so they show on the dark page too. */
+.rkui-plot-note-halo {
+  stroke: var(--rkui-plot-bg, var(--rkui-surface));
+  stroke-width: 5;
+}
+
+.rkui-plot-note-leader {
+  stroke: var(--rkui-line-unfilled);
+  stroke-width: 1.5;
+}
+
+.rkui-plot-note-dot {
+  fill: var(--rkui-raised);
+  stroke: var(--rkui-line-unfilled);
+  stroke-width: 1.5;
+}
+
+/* The notes' cards lie over the drawing, and over a readout's slider, in a box of its own shape,
+   which shrinks with it, so a card placed as shares of the box stays at its leader. A pointer over
+   a card is the card's, and the slider has the rest. */
+.rkui-plot-notes {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-inline-size: 100%;
+  pointer-events: none;
+}
+
+/* A card on the raised surface, with the outline and the hard shadow, as a raised Card's. It
+   scrolls when its text needs more room than plot-notes.ts gives it. */
+.rkui-plot-note {
+  position: absolute;
+  inline-size: max-content;
+  padding: var(--rkui-space-1) var(--rkui-space-2);
+  border: var(--rkui-outline-width) solid var(--rkui-line-unfilled);
+  border-radius: calc(var(--rkui-radius) / 2);
+  background: var(--rkui-raised);
+  box-shadow: var(--rkui-shadow);
+  color: var(--rkui-fg);
+  line-height: var(--rkui-line-height-heading);
+  overflow: auto;
+  pointer-events: auto;
+}
+
+.rkui-plot-note > * {
+  margin-block: 0;
+}
+
+.rkui-plot-note > * + * {
+  margin-block-start: var(--rkui-space-1);
+}
+
+/* ---------- readout ---------- */
+
+/* Hidden until it starts in the browser (useLive), so a plot with no JavaScript has no dead
+   slider. Its rule, dots and tooltip show while it is shown. The positions inside it are shares of
+   its width (cqi), as it is drawn to the drawing's own scale. */
+.rkui-plot-readout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.rkui-plot-readout:not([data-rkui-live]) {
+  visibility: hidden;
+}
+
+.rkui-plot-readout-marks {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+.rkui-plot-readout:not([data-rkui-shown]) .rkui-plot-readout-marks {
+  visibility: hidden;
+}
+
+/* The rule and dots glide from step to step; under reduced motion the duration is 0, so they
+   jump. */
+.rkui-plot-crosshair {
+  stroke: var(--rkui-fg);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+  transition: transform var(--rkui-duration-fast) ease;
+}
+
+.rkui-plot-readout-mark {
+  transition: transform var(--rkui-duration-fast) ease;
+}
+
+/* As it is shown, the rule, dots and tooltip appear at the step, rather than glide there. */
+.rkui-plot-readout[data-rkui-arriving] :is(.rkui-plot-crosshair, .rkui-plot-readout-mark),
+.rkui-plot-readout[data-rkui-arriving] .rkui-tooltip.rkui-plot-readout-tip {
+  transition: none;
+}
+
+/* Each of the step's dots casts the plain hard shadow, which stays joined to it as a toon edge.
+   The shadow is two copies under each dot, as a bar's is, since Safari draws no CSS drop-shadow()
+   on SVG shapes. */
+.rkui-plot-readout-shadow {
+  fill: var(--rkui-shadow-color);
+  stroke: var(--rkui-shadow-color);
+  stroke-width: var(--rkui-outline-width);
+  translate: var(--rkui-shadow-offset-x) var(--rkui-shadow-offset-y);
+}
+
+.rkui-plot-readout-shadow--edge {
+  fill: var(--rkui-shadow-edge);
+  stroke: var(--rkui-shadow-edge);
+  stroke-width: calc(3 * var(--rkui-outline-width));
+}
+
+/* The slider over the plot area. A sideways drag moves it; an up and down one still scrolls the
+   page. */
+.rkui-plot-readout-target {
+  position: absolute;
+  border-radius: calc(var(--rkui-radius) / 2);
+  cursor: crosshair;
+  touch-action: pan-y;
+  pointer-events: auto;
+}
+
+/* The stage shows the slider's focus band, clear of the rule at either end: a ring of the outline
+   colour for the band to hug, as CodeBlock's is. The slider keeps its own focus ring in browsers
+   without :has(). The band never animates. */
+.rkui-plot-stage:has(.rkui-plot-readout-target:focus-visible) {
+  outline: var(--rkui-focus-width) solid var(--rkui-focus);
+  outline-offset: var(--rkui-outline-width);
+  box-shadow: 0 0 0 var(--rkui-outline-width) var(--rkui-line-unfilled);
+}
+
+.rkui-plot-readout-target:focus-visible {
+  outline: var(--rkui-focus-width) solid var(--rkui-focus);
+}
+
+.rkui-plot-stage:has(.rkui-plot-readout-target:focus-visible) .rkui-plot-readout-target {
+  outline: none;
+}
+
+/* The tooltip's point, at the step: the bubble rises above it, and glides with it, over the notes'
+   cards. Two classes, so this wins over the tooltip's own rules whichever loads first. */
+.rkui-tooltip.rkui-plot-readout-tip {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  transform: translate(
+    calc(var(--rkui-plot-readout-x) * 100cqi),
+    calc(var(--rkui-plot-readout-y) * 100cqi)
+  );
+  transition: transform var(--rkui-duration-fast) ease;
+}
+
+/* The bubble is centred over the step, but moved along to stay inside the drawing near its ends:
+   from its point, it starts no further left than the drawing's left edge (x × 100cqi back), and
+   ends no further right than its right edge. Its tail stays over the step, and clear of its
+   rounded corners. Placed from the left, as the drawing is, in right-to-left pages too. */
+.rkui-plot-readout-tip > .rkui-tooltip-bubble {
+  --rkui-plot-readout-tip-x: clamp(
+    calc(-1 * var(--rkui-plot-readout-x) * 100cqi),
+    -50%,
+    calc((1 - var(--rkui-plot-readout-x)) * 100cqi - 100%)
+  );
+
+  right: auto;
+  left: 0;
+  max-inline-size: min(18rem, 100cqi);
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+  translate: var(--rkui-plot-readout-tip-x) var(--rkui-space-1);
+}
+
+.rkui-tooltip.rkui-plot-readout-tip[data-rkui-shown] > .rkui-tooltip-bubble {
+  translate: var(--rkui-plot-readout-tip-x) 0;
+}
+
+.rkui-plot-readout-tip > .rkui-tooltip-bubble::before {
+  right: auto;
+  left: clamp(0.75rem, calc(-1 * var(--rkui-plot-readout-tip-x)), calc(100% - 0.75rem));
+}
+
+/* The words for the step shown, under the plot: all there is without JavaScript. */
+.rkui-plot-readout-line {
+  margin: var(--rkui-space-2) 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Forced colours: the rule in CanvasText, and no shadows; the dots are a line's dots (below). */
+@media (forced-colors: active) {
+  .rkui-plot-crosshair {
+    stroke: CanvasText;
+  }
+
+  .rkui-plot-readout-shadow {
+    display: none;
+  }
+}
+
+/* Forced colours: the ink, the axes and the text in CanvasText on Canvas, with the labels' halos
+   in Canvas. The marks keep their hues, so the series stay apart. */
+@media (forced-colors: active) {
+  .rkui-plot {
+    background-color: Canvas;
+  }
+
+  .rkui-plot-line,
+  .rkui-plot-dot,
+  .rkui-plot-whisker,
+  .rkui-plot-band,
+  .rkui-plot-fan-band,
+  .rkui-plot-column,
+  .rkui-plot-area,
+  .rkui-plot-point {
+    forced-color-adjust: none;
+  }
+
+  .rkui-plot-shadow {
+    display: none;
+  }
+
+  .rkui-plot-casing,
+  .rkui-plot-whisker-casing,
+  .rkui-plot-dot,
+  .rkui-plot-column,
+  .rkui-plot-area,
+  .rkui-plot-point,
+  .rkui-plot-band,
+  .rkui-plot-fan-band,
+  .rkui-plot-axis,
+  .rkui-plot-rule,
+  .rkui-plot-leader,
+  .rkui-plot-note-leader,
+  .rkui-plot-note-dot {
+    stroke: CanvasText;
+  }
+
+  .rkui-plot-note-dot {
+    fill: Canvas;
+  }
+
+  .rkui-plot-note-halo {
+    stroke: Canvas;
+  }
+
+  .rkui-plot-grid {
+    stroke: GrayText;
+  }
+
+  .rkui-plot-tick,
+  .rkui-plot-axis-title,
+  .rkui-plot-label {
+    fill: CanvasText;
+  }
+
+  .rkui-plot-label {
+    stroke: Canvas;
+  }
+
+  /* A lit layer: its raised copy's outlines, its label and leader, and the focus band in
+     Highlight. */
+  .rkui-plot-lift
+    :is(.rkui-plot-casing, .rkui-plot-dot, .rkui-plot-column, .rkui-plot-area, .rkui-plot-point) {
+    stroke: Highlight;
+  }
+
+  .rkui-plot-key-swatch {
+    stroke: color-mix(in srgb, Highlight calc(var(--rkui-plot-lit, 0) * 100%), CanvasText);
+  }
+
+  [data-rkui-plot-layer] > .rkui-plot-label,
+  .rkui-plot-label[data-rkui-plot-layer] {
+    forced-color-adjust: none;
+    fill: color-mix(in srgb, Highlight calc(var(--rkui-plot-lit, 0) * 100%), CanvasText);
+    stroke: Canvas;
+  }
+
+  .rkui-plot-leader[data-rkui-plot-layer] {
+    forced-color-adjust: none;
+    stroke: color-mix(in srgb, Highlight calc(var(--rkui-plot-lit, 0) * 100%), CanvasText);
+  }
+
+  .rkui-plot-focus-band {
+    forced-color-adjust: none;
+    stroke: Highlight;
+  }
+}

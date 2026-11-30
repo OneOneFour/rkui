@@ -1,0 +1,164 @@
+---
+title: Pie
+description: A pie or donut chart of the shares of a whole, with fill patterns.
+group: Plots
+order: 25
+component: Pie
+---
+
+import ApiReference from '@oneonefour/docs-kit/components/ApiReference.astro'
+import Demo from '@oneonefour/docs-kit/components/Demo.astro'
+import ColorScale from '@oneonefour/rkui-plots/components/color-scale/ColorScale.vue'
+import ScaleStep from '@oneonefour/rkui-plots/components/color-scale/ScaleStep.vue'
+import Pie from '@oneonefour/rkui-plots/components/pie/Pie.vue'
+import PieSlice from '@oneonefour/rkui-plots/components/pie/PieSlice.vue'
+import penguins from '../../data/penguins.json'
+import TextToCome from '@oneonefour/docs-kit/components/TextToCome.astro'
+
+export const count = (key, value) => penguins[key].filter((each) => each === value).length
+export const inBand = (low) =>
+  penguins.body_mass_g.filter((mass) => mass >= low && mass < low + 250).length
+
+<TextToCome />
+
+<Demo label="A pie of three slices" stack>
+  <Pie label="Palmer penguins by species" highlight>
+    <PieSlice value={count('species', 'Adelie')} label="Adelie" />
+    <PieSlice value={count('species', 'Chinstrap')} label="Chinstrap" />
+    <PieSlice value={count('species', 'Gentoo')} label="Gentoo" />
+  </Pie>
+</Demo>
+
+Data: the Palmer penguins (Horst, Hill and Gorman, 2020; CC0), from Gorman, Williams and Fraser (2014).
+
+## Donut
+
+<TextToCome />
+
+<Demo label="A donut, with a hole half the radius" stack>
+  <Pie label="Palmer penguins by island" hole={0.5}>
+    <PieSlice value={count('island', 'Biscoe')} label="Biscoe" />
+    <PieSlice value={count('island', 'Dream')} label="Dream" />
+    <PieSlice value={count('island', 'Torgersen')} label="Torgersen" />
+  </Pie>
+</Demo>
+
+<Demo label="A donut with a hole 4rem across" stack>
+  <Pie label="Palmer penguins by year" hole="2rem">
+    <PieSlice value={count('year', 2007)} label="2007" />
+    <PieSlice value={count('year', 2008)} label="2008" />
+    <PieSlice value={count('year', 2009)} label="2009" />
+  </Pie>
+</Demo>
+
+Data: the Palmer penguins (Horst, Hill and Gorman, 2020; CC0).
+
+## Patterns
+
+<TextToCome />
+
+<Demo label="A slice with each pattern" stack>
+  <Pie label="Palmer penguins by species">
+    <PieSlice value={count('species', 'Adelie')} label="Adelie" pattern="hatch" />
+    <PieSlice value={count('species', 'Chinstrap')} label="Chinstrap" pattern="cross" />
+    <PieSlice value={count('species', 'Gentoo')} label="Gentoo" pattern="dots" />
+  </Pie>
+</Demo>
+
+<Demo label="Patterns in one hue, in a key" stack>
+  <Pie label="Palmer penguins by species" legend="key" hole={0.4}>
+    <PieSlice value={count('species', 'Adelie')} label="Adelie" hue="sky" />
+    <PieSlice value={count('species', 'Chinstrap')} label="Chinstrap" hue="sky" pattern="hatch" />
+    <PieSlice value={count('species', 'Gentoo')} label="Gentoo" hue="sky" pattern="dots" />
+  </Pie>
+</Demo>
+
+<Demo label="Patterns on a dark hue and a light one, in a key" stack>
+  <Pie label="Patterns on navy and yellow" legend="key">
+    <PieSlice value={1} label="Navy, hatch" hue="navy" pattern="hatch" />
+    <PieSlice value={1} label="Navy, cross" hue="navy" pattern="cross" />
+    <PieSlice value={1} label="Navy, dots" hue="navy" pattern="dots" />
+    <PieSlice value={1} label="Yellow, hatch" hue="yellow" pattern="hatch" />
+    <PieSlice value={1} label="Yellow, cross" hue="yellow" pattern="cross" />
+    <PieSlice value={1} label="Yellow, dots" hue="yellow" pattern="dots" />
+  </Pie>
+</Demo>
+
+Data: the Palmer penguins (Horst, Hill and Gorman, 2020; CC0).
+
+### Patterned swatches
+
+<TextToCome />
+
+<Demo label="Patterns on a colour scale's steps" stack>
+  <ColorScale label="Patterns" labels style="max-inline-size: 24rem">
+    <ScaleStep hue="teal" label="none" />
+    <ScaleStep hue="teal" label="hatch" pattern="hatch" />
+    <ScaleStep hue="teal" label="cross" pattern="cross" />
+    <ScaleStep hue="teal" label="dots" pattern="dots" />
+  </ColorScale>
+  <ColorScale label="Patterns on navy" labels style="max-inline-size: 24rem">
+    <ScaleStep hue="navy" label="none" />
+    <ScaleStep hue="navy" label="hatch" pattern="hatch" />
+    <ScaleStep hue="navy" label="cross" pattern="cross" />
+    <ScaleStep hue="navy" label="dots" pattern="dots" />
+  </ColorScale>
+</Demo>
+
+## Labels
+
+<TextToCome />
+
+<Demo label="Labels round a pie of many slices, the thin ones stacked" stack>
+  <Pie label="Palmer penguins by body mass, in 250 g bands from the mass given">
+    <PieSlice value={inBand(2500)} label="2500 g" />
+    <PieSlice value={inBand(2750)} label="2750 g" />
+    <PieSlice value={inBand(3000)} label="3000 g" />
+    <PieSlice value={inBand(3250)} label="3250 g" />
+    <PieSlice value={inBand(3500)} label="3500 g" />
+    <PieSlice value={inBand(3750)} label="3750 g" />
+    <PieSlice value={inBand(4000)} label="4000 g" />
+    <PieSlice value={inBand(4250)} label="4250 g" />
+    <PieSlice value={inBand(4500)} label="4500 g" />
+    <PieSlice value={inBand(4750)} label="4750 g" />
+    <PieSlice value={inBand(5000)} label="5000 g" />
+    <PieSlice value={inBand(5250)} label="5250 g" />
+    <PieSlice value={inBand(5500)} label="5500 g" />
+    <PieSlice value={inBand(5750)} label="5750 g" />
+    <PieSlice value={inBand(6000)} label="6000 g" />
+    <PieSlice value={inBand(6250)} label="6250 g" />
+  </Pie>
+</Demo>
+
+Data: the Palmer penguins (Horst, Hill and Gorman, 2020; CC0).
+
+## Key
+
+<TextToCome />
+
+<Demo label="A key beside the pie" stack>
+  <Pie label="Palmer penguins by species" legend="key">
+    <PieSlice value={count('species', 'Adelie')} label="Adelie" />
+    <PieSlice value={count('species', 'Chinstrap')} label="Chinstrap" />
+    <PieSlice value={count('species', 'Gentoo')} label="Gentoo" />
+  </Pie>
+</Demo>
+
+## No names
+
+<TextToCome />
+
+<Demo label="A pie with no names shown" stack>
+  <Pie label="Palmer penguins by species" legend="none">
+    <PieSlice value={count('species', 'Adelie')} label="Adelie" />
+    <PieSlice value={count('species', 'Chinstrap')} label="Chinstrap" />
+    <PieSlice value={count('species', 'Gentoo')} label="Gentoo" />
+  </Pie>
+</Demo>
+
+Data: the Palmer penguins (Horst, Hill and Gorman, 2020; CC0).
+
+## Reference
+
+<ApiReference component="Pie" />
+<ApiReference component="PieSlice" />

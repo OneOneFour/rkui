@@ -12,6 +12,10 @@
     "access": "public"
   },
   "type": "module",
+  "workspaces": [
+    "packages/plots",
+    "packages/docs-kit"
+  ],
   "exports": {
     "./styles.css": "./src/index.css",
     "./tokens/*": "./src/tokens/*",
@@ -56,9 +60,10 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
-    "build": "node build/index.js && vue-tsc -p src && astro check --root site && astro build --root site",
+    "build": "node build/index.js && vue-tsc -p src && vue-tsc -p packages/plots/src && astro check --root site && astro build --root site && astro check --root packages/plots/site && astro build --root packages/plots/site",
     "preview": "vite preview --outDir site/dist --base /rkui/ --port 4322 --strictPort",
     "dev": "node build/index.js && astro dev --root site --port 4321",
+    "dev:plots": "node build/index.js && astro dev --root packages/plots/site --port 4323 --strictPort",
     "prepack": "node build/index.js",
     "prepublishOnly": "vue-tsc -p src",
     "format": "prettier --write .",

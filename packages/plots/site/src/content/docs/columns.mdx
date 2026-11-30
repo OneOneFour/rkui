@@ -1,0 +1,110 @@
+---
+title: Columns
+description: A Plot layer of bars.
+group: Plots
+order: 22
+component: PlotColumns
+---
+
+import ApiReference from '@oneonefour/docs-kit/components/ApiReference.astro'
+import Demo from '@oneonefour/docs-kit/components/Demo.astro'
+import Plot from '@oneonefour/rkui-plots/components/plot/Plot.vue'
+import PlotColumns from '@oneonefour/rkui-plots/components/plot/PlotColumns.vue'
+import PlotLine from '@oneonefour/rkui-plots/components/plot/PlotLine.vue'
+import penguins from '../../data/penguins.json'
+import gistemp from '../../data/gistemp-monthly.json'
+import TextToCome from '@oneonefour/docs-kit/components/TextToCome.astro'
+
+export const islands = ['Biscoe', 'Dream', 'Torgersen']
+export const count = (species) =>
+  islands.map(
+    (island) =>
+      penguins.species.filter((name, i) => name === species && penguins.island[i] === island)
+        .length,
+  )
+export const years = gistemp.anomaly_c_by_month.slice(6, 36)
+export const yearly = years.map((months) => months.reduce((sum, month) => sum + month) / 12)
+export const running = yearly.map((_, i) =>
+  i < 2 || i > yearly.length - 3
+    ? null
+    : yearly.slice(i - 2, i + 3).reduce((sum, value) => sum + value) / 5,
+)
+
+<TextToCome />
+
+## Side by side
+
+<TextToCome />
+
+<Demo label="Three column layers side by side" stack>
+  <Plot label="Palmer penguins counted on each island, by species" x-names={islands}>
+    <PlotColumns values={count('Adelie')} label="Adelie" raised />
+    <PlotColumns values={count('Chinstrap')} label="Chinstrap" raised />
+    <PlotColumns values={count('Gentoo')} label="Gentoo" raised />
+  </Plot>
+</Demo>
+
+Data: the Palmer penguins (Horst, Hill and Gorman, 2020; CC0), from Gorman, Williams and Fraser (2014).
+
+## Stacked
+
+<TextToCome />
+
+<Demo label="Three column layers stacked" stack>
+  <Plot label="Palmer penguins counted on each island, by species" x-names={islands} stacked>
+    <PlotColumns values={count('Adelie')} label="Adelie" />
+    <PlotColumns values={count('Chinstrap')} label="Chinstrap" />
+    <PlotColumns values={count('Gentoo')} label="Gentoo" />
+  </Plot>
+</Demo>
+
+Data: the Palmer penguins (Horst, Hill and Gorman, 2020; CC0).
+
+## Below zero, and a line over them
+
+<TextToCome />
+
+<Demo label="Columns either side of zero, with a line over them" stack>
+  <Plot
+    label="Global temperature anomaly, each year's mean and its five-year mean, 1956 to 1985"
+    unit="°C"
+    format={{ signDisplay: 'exceptZero' }}
+    start="1956-01-01"
+    interval="year"
+  >
+    <PlotColumns values={yearly} label="Yearly mean" hue="sky" />
+    <PlotLine values={running} label="Five-year mean" hue="navy" />
+  </Plot>
+</Demo>
+
+Data: NASA GISTEMP v4 global land-ocean temperature anomaly (GISTEMP Team, 2026; Lenssen and others, 2024).
+
+## Patterns
+
+<TextToCome />
+
+<Demo label="Three column layers side by side, each with a pattern" stack>
+  <Plot label="Palmer penguins counted on each island, by species" x-names={islands}>
+    <PlotColumns values={count('Adelie')} label="Adelie" pattern="hatch" />
+    <PlotColumns values={count('Chinstrap')} label="Chinstrap" pattern="cross" />
+    <PlotColumns values={count('Gentoo')} label="Gentoo" pattern="dots" />
+  </Plot>
+</Demo>
+
+<Demo label="Hatched columns stacked on plain ones" stack>
+  <Plot label="Palmer penguins counted on each island, by species" x-names={islands} stacked>
+    <PlotColumns values={count('Adelie')} label="Adelie" />
+    <PlotColumns values={count('Chinstrap')} label="Chinstrap" pattern="hatch" />
+    <PlotColumns values={count('Gentoo')} label="Gentoo" pattern="hatch" />
+  </Plot>
+</Demo>
+
+Data: the Palmer penguins, as above.
+
+## Labels
+
+<TextToCome />
+
+## Reference
+
+<ApiReference component="PlotColumns" />

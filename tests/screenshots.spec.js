@@ -1,6 +1,6 @@
 // Screenshots of the docs site, saved to screenshots/ for a person (or an agent) to look at. They
 // are not compared against anything. Every docs page is shot in light and dark; the Colours page
-// in every palette, shadow and highlight too; the old styleguide once.
+// in every palette, shadow and highlight too.
 import { readdirSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 
@@ -38,7 +38,6 @@ const SHOTS = [
   })),
   { path: 'colors/', theme: 'dark', palette: 'cream', shadow: 'block', highlight: 'dark' },
   { path: 'colors/', theme: 'dark', palette: 'cream', shadow: 'color', highlight: 'dark' },
-  { path: 'old/', theme: 'light', palette: 'cream', shadow: 'outline', highlight: 'cream' },
 ]
 
 for (const { path, theme, palette, shadow, highlight } of SHOTS) {

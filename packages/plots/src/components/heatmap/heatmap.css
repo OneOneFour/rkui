@@ -1,0 +1,172 @@
+/* Heatmap: a grid with a column of row labels, then one column per value, and a row of column
+   labels, then one row per row label. Each row is a subgrid of the whole grid's columns. The
+   cells share the columns' width, so the heatmap shrinks to fit a narrow page; their height is
+   --rkui-plot-heatmap-size. They pop (cell-pop.css) and are filled by their step's class
+   (fills.css). */
+.rkui-plot-heatmap {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto repeat(var(--rkui-plot-heatmap-columns), minmax(0, 1fr));
+  grid-template-rows: auto repeat(
+      var(--rkui-plot-heatmap-rows),
+      var(--rkui-plot-heatmap-size, 1rem)
+    );
+  gap: var(--rkui-outline-width);
+  color: var(--rkui-muted);
+  font-size: var(--rkui-step--1);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* The frame: an ink block under the cells, one gutter wider all round, on the hard shadow. Its
+   ink shows through the gaps between the cells as the gutters. Placed by the grid, but taken out
+   of its flow so the rows fill every line. */
+.rkui-plot-heatmap::before {
+  content: '';
+  position: absolute;
+  grid-area: 2 / 2 / -1 / -1;
+  inset: calc(-1 * var(--rkui-outline-width));
+  border-radius: calc(var(--rkui-radius) / 2);
+  background: var(--rkui-line);
+  box-shadow: var(--rkui-shadow);
+}
+
+.rkui-plot-heatmap-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+/* A block of a row's cells, a run of --rkui-plot-heatmap-span of them, which comes in as one in
+   the entrance */
+.rkui-plot-heatmap-block {
+  display: grid;
+  grid-column: span var(--rkui-plot-heatmap-span);
+  grid-template-columns: subgrid;
+}
+
+/* The labels: the columns' above them, the rows' at their start, centred on the cells */
+.rkui-plot-heatmap-column {
+  container-type: inline-size;
+  padding-block-end: var(--rkui-space-2);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Columns too narrow for a label of about four characters, as on a phone, show every other one.
+   The rest are made see-through, so screen readers still read them. */
+@container (inline-size < 2rem) {
+  .rkui-plot-heatmap-column:nth-child(2n + 3) > span {
+    opacity: 0;
+  }
+}
+
+.rkui-plot-heatmap-name {
+  align-self: center;
+  padding-inline-end: var(--rkui-space-2);
+  text-align: end;
+  white-space: nowrap;
+}
+
+/* The entrance. A heatmap out of view waits invisible, keeping its room, so nothing shows before
+   it is seen: heatmap-enhance.js marks it "waiting", or it is not yet seen by the script under
+   table-init.js's mark. It is clipped away rather than hidden, so screen readers and the keyboard
+   still find it. The first time it is seen, the script marks it "arrived": its labels show at once,
+   and its blocks of cells come in one after another, from the first cell, each over
+   --rkui-duration-spring, so the last is in place within 0.6s, the longest an entrance takes.
+   Neighbours start --rkui-stagger apart, or closer, to fit. A block is hidden until its turn, and
+   moves as one layer; only its transform and opacity change. Everything else a block's entrance
+   needs is set before it arrives, as a change to every block when it arrives costs WebKit a slow
+   frame. While it has an entrance the heatmap is its own stacking context, so moving from one
+   state to the next doesn't restack its cells. A hovered or focused cell pops (cell-pop.css) once
+   it is "done". Without the script, under reduced motion, or in print, the heatmap just shows.
+   Each block pops up out of the page with its own piece of the frame, on its own hard shadow,
+   from 60% of its size, up 6% past it and back. The shadow is drawn in the block's layer, so it
+   grows with the block and is never redrawn. Each block's shadow falls on the blocks after it,
+   which cover it as they come in, so the last ones leave the frame's shadow. Once the entrance is
+   done, the frame takes over from the blocks. */
+.rkui-plot-heatmap {
+  --rkui-plot-heatmap-entrance: 0.6s;
+  --rkui-plot-heatmap-turn: var(--rkui-duration-spring);
+}
+
+/* Up past its size, then settling back: the one overshoot */
+@keyframes rkui-plot-heatmap-pop {
+  from {
+    visibility: hidden;
+    scale: 0.6;
+    animation-timing-function: ease-out;
+  }
+
+  60% {
+    scale: 1.06;
+    animation-timing-function: ease-in-out;
+  }
+
+  to {
+    visibility: visible;
+    scale: 1;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .rkui-plot-heatmap:is([data-rkui-entrance], :root[data-rkui-tables] *) {
+    isolation: isolate;
+  }
+
+  .rkui-plot-heatmap:is(
+    [data-rkui-entrance='waiting'],
+    :root[data-rkui-tables] :not([data-rkui-entrance])
+  ) {
+    clip-path: inset(50%);
+  }
+
+  /* Each block starts its step's share of the time after the first, so the last starts in time
+     to finish within the entrance. */
+  .rkui-plot-heatmap-block {
+    --rkui-plot-heatmap-delay: calc(
+      var(--rkui-plot-heatmap-step) *
+        min(
+          var(--rkui-stagger),
+          (var(--rkui-plot-heatmap-entrance) - var(--rkui-plot-heatmap-turn)) /
+            max(1, var(--rkui-plot-heatmap-steps))
+        )
+    );
+
+    position: relative;
+  }
+
+  /* The blocks draw the frame while they pop, so it waits */
+  .rkui-plot-heatmap[data-rkui-entrance='arrived']::before {
+    visibility: hidden;
+  }
+
+  .rkui-plot-heatmap[data-rkui-entrance='arrived'] .rkui-plot-heatmap-block {
+    background: var(--rkui-line);
+    box-shadow:
+      0 0 0 var(--rkui-outline-width) var(--rkui-line),
+      var(--rkui-shadow-offset-x) var(--rkui-shadow-offset-y) 0 var(--rkui-outline-width)
+        var(--rkui-shadow-color),
+      var(--rkui-shadow-offset-x) var(--rkui-shadow-offset-y) 0 calc(2 * var(--rkui-outline-width))
+        var(--rkui-shadow-edge);
+    animation: rkui-plot-heatmap-pop var(--rkui-plot-heatmap-turn) var(--rkui-plot-heatmap-delay)
+      both;
+  }
+
+  /* The frame's round corners, on the blocks at its corners */
+  .rkui-plot-heatmap-row:nth-child(2) > :nth-child(2) {
+    border-start-start-radius: calc(var(--rkui-radius) / 2 - var(--rkui-outline-width));
+  }
+
+  .rkui-plot-heatmap-row:nth-child(2) > :last-child {
+    border-start-end-radius: calc(var(--rkui-radius) / 2 - var(--rkui-outline-width));
+  }
+
+  .rkui-plot-heatmap-row:last-child > :nth-child(2) {
+    border-end-start-radius: calc(var(--rkui-radius) / 2 - var(--rkui-outline-width));
+  }
+
+  .rkui-plot-heatmap-row:last-child > :last-child {
+    border-end-end-radius: calc(var(--rkui-radius) / 2 - var(--rkui-outline-width));
+  }
+}

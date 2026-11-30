@@ -197,8 +197,8 @@ container, and `"cream"` switches back inside one.
 - There is one panel, the palette's: a container with `data-palette` switches it with the page
   colours.
 - **A token that mixes `--rkui-surface` must be redeclared on `[data-palette]`**, because a custom
-  property resolves its `var()`s where it is declared: today `--rkui-folder-back` and the docs site's
-  `--rkui-div-mid`.
+  property resolves its `var()`s where it is declared: today `--rkui-folder-back`. rkui-plots'
+  `--rkui-plot-div-mid` and its shading recipes (§9) are declared on `*` instead, which covers it.
 
 ### 2.7 Shadows, press and lift
 
@@ -332,8 +332,11 @@ error stops the build.
 - Dashed outlines mean "a group", not a control: widget frame, file drop panel, pending panel, key
   equation.
 - Hard shadow at 4px, zero blur, away from the light: the single biggest toon signal. One light
-  drives every shadow and pop; glints sit opposite. SVG uses `drop-shadow()` from the same tokens,
-  plus a second in `--rkui-shadow-edge`.
+  drives every shadow and pop; glints sit opposite. A shape a box shadow can't follow (a
+  tooltip's tail, an illustration's parts, each an SVG in an HTML box) uses `drop-shadow()` from
+  the same tokens, plus a second in `--rkui-shadow-edge`. Plots and diagrams draw it as copies of
+  the shape instead, the shadow at the offset on a copy widened by the outline in
+  `--rkui-shadow-edge`, because Safari draws no `drop-shadow()` on SVG shapes.
 - A static card never lifts, and needs an edge so it doesn't vanish on the raised surface: by
   default the folder sheet's `--rkui-line-unfilled` outline. Three other edges are options: that
   outline and the hard shadow (`raised`), a `--rkui-panel` fill like the quote and the code panel
@@ -357,7 +360,7 @@ or any container. Light mode is the same in every combination.
   of that colour, with no rim. The colour is its fill, or the colour it shows on a neutral body.
   - Fills: buttons, checked checkboxes, radios and switches, the range thumb, the file button,
     colour tiles, badges (a table's stickers too), the three-dot spinners, the blind's pull, the
-    scroll and sidebar pills, sticky notes, the clock's hour tag, the light direction's sun.
+    scroll and sidebar pills, sticky notes, the clock's hour tag, the light direction's sun, diagram nodes with a `hue`, the plots' columns and pie slices.
   - Colours on a neutral body: the ring spinner and the flask take their fill (`hue`), the knob and
     arc dials `--rkui-selected` (the notch, the thumb), the alert and the table their band's hue
     (a table's lifted row too), the search bar its button's yellow.
@@ -461,7 +464,8 @@ Never decoration.
   the light, the outline width, the focus band. Accepted exceptions, each brief and in answer to
   the reader: a drawer's slam jolts its parent, text and all, by about 2px (DECISIONS,
   2026-11-08); a newly checked Segmented option and an opening Alert pop; a Range's value rides
-  over its thumb; a Stat with `animate` counts up over 1.2s the first time it comes into view.
+  over its thumb; a plot readout's words ride with its crosshair as it steps; a Stat with
+  `animate` counts up over 1.2s the first time it comes into view.
 - **Never turns**, so shadows stay on the light's side. Parts that turn have no shadow: the spinner
   wedge, the dial's notch (the knob stays still), the clock hands, whose tags counter-turn. The
   orbit spinner's dots counter-turn too.
@@ -638,9 +642,8 @@ built and the pick is in [DECISIONS.md](DECISIONS.md#open-decisions).
 
 ## 8. Illustration style
 
-A flat cartoon style. Its tokens are docs-only for now, in
-`site/src/old/components/illustration-tokens.css`; they can move into the library with `explode.css`
-if the style is kept.
+A flat cartoon style. Its tokens and `explode.css` are in the old styleguide
+(`OneOneFour.github.io`, branch `redesign`); they can move into the library if the style is kept.
 
 - **The pop look, with the UI's own fills.**
   - Fills aren't dimmed in dark mode.
@@ -671,19 +674,67 @@ if the style is kept.
 
 ## 9. Data visualisation
 
-Nothing chart-related ships in rkui: the toon charts are a vibe check on the docs site, with their
-tokens in `site/src/old/components/chart-tokens.css`.
+Plots, colour scales and diagrams are a separate package, `@oneonefour/rkui-plots`, in
+`packages/plots/`, with its own docs at `/rkui/plots/`. Nothing chart-related ships in rkui itself.
+The package's colours are in `src/tokens/plots.css`: each is a core token or a `color-mix()` of
+them, so plots follow dark mode, the page palettes and the light-only fallback.
 
-- **Series order:** teal, yellow, navy, green, sky, coral, grape, tangerine (`--rkui-chart-1…8`).
-  Adjacent pairs stay apart for protan and deutan viewers in both themes (worst ΔE 19.2).
+- **Names:** tokens are `--rkui-plot-*` and classes `rkui-plot-*`.
+- **Series order:** teal, yellow, navy, green, sky, coral, grape, tangerine (`--rkui-plot-1…8`).
+  Adjacent pairs stay apart for protan and deutan viewers in both themes (worst ΔE 19.2). A mark
+  given a `hue` takes that instead.
 - Light-mode yellow, sky, teal, green and tangerine are under 3:1 on cream, so **marks carry the ink
   outline or direct labels**.
-- `--rkui-chart-context` (`--rkui-muted` 45%) for background series; `--rkui-chart-grid` (`--rkui-fg` 12%).
-- **Sequential** `--rkui-seq-1…5`: navy tint to `--rkui-navy-deep`. **Vivid** option `--rkui-seq-vivid-1…5`
-  (YlGnBu order: yellow to navy in light, navy to yellow in dark).
-- **Diverging** `--rkui-div-*`: navy below, coral (leaning to `--rkui-fg`) above, `--rkui-div-mid` from the page.
-- Heatmap cells pop a raised copy with a toon tooltip; arrow keys move between them. Diagrams pulse
-  a layer at a time or light steps in turn.
+- **Context and grid:** `--rkui-plot-context` (`--rkui-muted` 45%) for background series;
+  `--rkui-plot-grid` (`--rkui-fg` 12%) for grid lines; `--rkui-plot-bundle`, between the two, for
+  many thin lines that overlap. All three are see-through.
+- **Sequential** `--rkui-plot-seq-1…9`: nine even steps of navy in oklab, from the bare
+  `--rkui-navy-tint` to `--rkui-navy-deep`. Five steps are the odd ones.
+- **Diverging** `--rkui-plot-div-cold-5…1`, `--rkui-plot-div-mid`, `--rkui-plot-div-warm-1…5`:
+  navy below and coral above, five steps a side, each side from 33% of its strongest step into its
+  tint. The warm end is `--rkui-coral-deep` 70% into `--rkui-fg`, so both ends are about as light.
+  `mid` is a faint neutral, `--rkui-muted` 12% into the plot's background. The bin the centre falls
+  in takes `mid`; a centre on a bin edge leaves no `mid`.
+- **The plot's background:** `--rkui-plot-bg`, unset, is the colour behind a plot, for a plot on
+  something other than the page (a raised card, a panel, a tint); `--rkui-surface` when left out.
+  Label halos and the mixes below use it.
+- **Recipes,** declared on `*` so each element mixes its own:
+  - fan: a mark sets `--rkui-plot-hue`; `--rkui-plot-fan-outer` is that hue 35% into the plot's
+    background and `--rkui-plot-fan-inner` 65%. The median line is the hue itself;
+  - quiet band: `--rkui-plot-quiet-outer` and `--rkui-plot-quiet-inner`, `--rkui-muted` 38% and 60%
+    into the plot's background, with its edge in `--rkui-plot-quiet-edge` (`--rkui-muted`).
+- **The toon look:**
+  - a line is 3px over a 6px ink casing;
+  - bars, points, dots and diagram nodes are flat fills with the ink outline;
+  - a fan's outer band has a 2.5px ink edge, like a sticker, and its inner bands 1.25px;
+  - labels have a halo in the plot's background;
+  - pie slices and diagram nodes cast the hard shadow as copies of their shape (§4.1). Bars
+    (columns and a histogram's bars) are flat, with only the ink outline, unless `raised`, when
+    they cast it too; with `highlight`, a lit flat series rises onto the hover shadow;
+  - a histogram's bars touch, the ink outline between them. Its dots are one per value, stacked
+    in their bin in rows of as many as fit, so the stack's top is at its count; like points, they
+    cast no shadow. A dot is 6px across at the least, so the dots form holds about 250 values;
+  - a heatmap's cells sit side by side, the ink showing between them as gutters, in one ink frame
+    on the hard shadow;
+  - a pie's slices are flat fills with the ink outline between them and round the edge, on the
+    hard shadow. Its labels sit round it, each leader bent where its label would sit; a label too
+    long for the room gives way to a key beside the pie.
+- **Fill patterns** are the core's (§2.5), so marks stay apart without colour. Pie slices,
+  columns, histogram bars, areas and colour-scale steps take them, and so do their key swatches.
+- **Motion** follows §5. A plot's entrance plays once, when it is first seen, and finishes within
+  0.6s. A histogram's dots drop into their stacks from above the plot, as balls into a Galton
+  board: the bottom rows first, stretched as they fall, squashing as they land and bouncing once.
+  A heatmap's cells pop in, in blocks, in a ripple from the first cell, each block on its own
+  piece of the frame and hard shadow.
+  The readout's crosshair and bubble glide between steps; a hovered or focused cell pops a
+  raised copy with its tooltip; a diagram's loop has a Pause button and pauses off screen.
+  With `highlight`, a hovered or focused series lights: on a Plot, hovering or focusing a layer's
+  key line, end label or marks raises a copy of its lines, area, bars, points or dots two lifts
+  out of the plot on the hover shadow, over the other layers, which stay as they are, and a line
+  is thicker. Its key swatch rises onto a small hard shadow, and a quiet label and its leader go
+  to the text colour. The focus band goes round the key line or end label. A Pie's slice moves
+  out of the pie the same way. Under reduced motion nothing rises, but the lit series still stands
+  on the hover shadow. Without `highlight`, plots and pies don't answer hover.
 
 ## 10. Accessibility and known gaps
 

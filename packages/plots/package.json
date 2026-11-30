@@ -1,0 +1,40 @@
+{
+  "name": "@oneonefour/rkui-plots",
+  "version": "0.0.1-dev",
+  "description": "Toon-style plots and diagrams for rkui, as Vue components.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OneOneFour/rkui.git",
+    "directory": "packages/plots"
+  },
+  "homepage": "https://www.robertcking.com/rkui/plots/",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "exports": {
+    "./styles.css": "./src/index.css",
+    "./tokens/*": "./src/tokens/*",
+    "./components/*": "./src/components/*",
+    "./shared/*": "./src/shared/*",
+    "./enhance.js": "./src/enhance.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "d3-force": "^3.0.1",
+    "d3-shape": "^3.2.0"
+  },
+  "peerDependencies": {
+    "@oneonefour/rkui": ">=0.0.5-dev <0.1.0",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@oneonefour/rkui": "file:../..",
+    "@types/d3-force": "^3.0.10",
+    "@types/d3-shape": "^3.1.7"
+  }
+}

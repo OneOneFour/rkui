@@ -1,0 +1,79 @@
+---
+title: Sparkline
+description: A line the size of a word.
+group: Small
+order: 30
+component: Sparkline
+---
+
+import ApiReference from '@oneonefour/docs-kit/components/ApiReference.astro'
+import Demo from '@oneonefour/docs-kit/components/Demo.astro'
+import Table from '@oneonefour/rkui/components/table/Table.vue'
+import Sparkline from '@oneonefour/rkui-plots/components/sparkline/Sparkline.vue'
+import co2 from '../../data/co2-monthly.json'
+import TextToCome from '@oneonefour/docs-kit/components/TextToCome.astro'
+
+<TextToCome />
+
+<Demo label="A sparkline in a sentence" stack>
+  <p>Carbon dioxide at Mauna Loa rose from 354 ppm in 1990 to 427 ppm in 2025 <Sparkline values={co2.mean_ppm} label="Monthly carbon dioxide at Mauna Loa, 1990 to 2025, rising each year with a yearly cycle" dot />, a little faster each decade.</p>
+</Demo>
+
+Data: Mauna Loa monthly mean CO₂, NOAA Global Monitoring Laboratory (Dr. Xin Lan) and the Scripps Institution of Oceanography (Dr. Ralph Keeling).
+
+## Colour and the end dot
+
+<TextToCome />
+
+## In a table
+
+<TextToCome />
+
+<Demo label="Sparklines in a table" stack>
+  <Table caption="Carbon dioxide at Mauna Loa through the year" small>
+    <thead>
+      <tr>
+        <th scope="col">Year</th>
+        <th scope="col">January to December</th>
+        <th scope="col">Mean (ppm)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">1990</th>
+        <td><Sparkline values={co2.mean_ppm.slice(0, 12)} label="1990, highest in May and lowest in September" /></td>
+        <td>354.5</td>
+      </tr>
+      <tr>
+        <th scope="row">2000</th>
+        <td><Sparkline values={co2.mean_ppm.slice(120, 132)} label="2000, highest in April and lowest in September" /></td>
+        <td>369.7</td>
+      </tr>
+      <tr>
+        <th scope="row">2010</th>
+        <td><Sparkline values={co2.mean_ppm.slice(240, 252)} label="2010, highest in May and lowest in September" /></td>
+        <td>390.1</td>
+      </tr>
+      <tr>
+        <th scope="row">2020</th>
+        <td><Sparkline values={co2.mean_ppm.slice(360, 372)} label="2020, highest in May and lowest in October" /></td>
+        <td>414.2</td>
+      </tr>
+      <tr>
+        <th scope="row">2025</th>
+        <td><Sparkline values={co2.mean_ppm.slice(420, 432)} label="2025, highest in May and lowest in September" dot /></td>
+        <td>427.3</td>
+      </tr>
+    </tbody>
+  </Table>
+</Demo>
+
+Data: NOAA GML and Scripps, as above.
+
+## Accessibility
+
+<TextToCome />
+
+## Reference
+
+<ApiReference component="Sparkline" />

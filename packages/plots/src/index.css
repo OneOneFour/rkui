@@ -1,0 +1,22 @@
+/* rkui-plots: every plot and diagram's styles, after rkui's own (`@oneonefour/rkui/styles.css`),
+   which holds the fill patterns. The plot tokens, the scale fills and the track that ValueRows
+   draws on come first; each component's CSS follows, in alphabetical order. */
+
+@import './tokens/plots.css';
+@import './components/color-scale/fills.css';
+@import './components/track/track.css';
+
+@import './components/cell-grid/cell-grid.css';
+@import './components/cell-pop/cell-pop.css';
+@import './components/color-scale/color-scale.css';
+@import './components/diagram/diagram.css';
+@import './components/flow-chart/flow-chart.css';
+@import './components/graph/graph.css';
+@import './components/heatmap/heatmap.css';
+@import './components/network/network.css';
+@import './components/pie/pie.css';
+@import './components/plot/plot.css';
+@import './components/plot/plot-motion.css';
+@import './components/small-multiples/small-multiples.css';
+@import './components/sparkline/sparkline.css';
+@import './components/value-rows/value-rows.css';

@@ -31,8 +31,8 @@ Rob King's toon component library. Rob reviews every diff by hand.
   (`src/tokens/`, and the docs-only token files). Derived colours become named tokens
   or documented recipes (DESIGN.md, "Shading").
 - **Contrast is checked by hand** (WCAG AA; code text AAA), on the old styleguide's colour tables
-  (`/rkui/old/`) until the new docs site has its own. Rob checks it himself. A shortfall is
-  reported to Rob, never left unmentioned.
+  (in `OneOneFour.github.io`, branch `redesign`) until the new docs site has its own. Rob checks
+  it himself. A shortfall is reported to Rob, never left unmentioned.
 - **Library boundary.**
   - No `.css` or `.js` file under `src/` imports a framework (a `.astro` or `.vue` file, `astro` or
     `vue`). Components import the CSS classes and scripts beside them, never the other way round.
@@ -71,8 +71,8 @@ Rob King's toon component library. Rob reviews every diff by hand.
   later. A script that must set elements up finds them with `eachElement()`
   (`src/shared/each-element.js`), so it also sets up ones a Vue app adds after it runs. A new script
   joins the list in `src/enhance.js` (the build checks the list) and in
-  `site/src/lib/helper-scripts.js`; sites, the docs layout and `dist/rkui.js` load them through
-  `src/enhance.js`.
+  `packages/docs-kit/lib/helper-scripts.js`; sites, the docs layout and `dist/rkui.js` load them
+  through `src/enhance.js`.
 - **Comment where it helps:** short docstrings on exported functions and components. No design
   notes, history or reasoning dumps in code; those go in the docs or commit messages.
 - **No dead code or speculative options.** When a variant loses, delete it everywhere.
@@ -93,6 +93,12 @@ Three rules decide how a component is built:
    `.vue` files all use the same file. No custom tags in library components or pages, except:
    - `<rkui-tab-item>`, the marker a Tab rendered by Astro writes for its Folder to read
      (`tab-items.ts`). It is server-only: the group replaces it, so it never reaches a page;
+   - rkui-plots' markers of the same kind: `<rkui-plot-layer>` (Plot),
+     `<rkui-plot-scale-step>` (ColorScale), `<rkui-plot-flow-node>` (FlowChart),
+     `<rkui-plot-network-layer>` (Network), `<rkui-plot-value-row>` (ValueRows),
+     `<rkui-plot-graph-item>` (Graph) and `<rkui-plot-pie-slice>` (Pie). They never
+     show on a page, but in a Plot with a PlotReadout (an island) Astro also writes them into the
+     island's template, so the data goes twice; Plot's header says to thin large data;
    - the custom elements for plain HTML pages (below).
 2. **A component that wraps the page's content works with no JavaScript,** using the platform:
    radios for Folder, CSS hover and focus for Tooltip. It is never hydrated (no `client:`), because
@@ -183,7 +189,9 @@ Every component follows these, so a site author learns them once:
   `rkui-<component>-` prefix, or a page-wide counter in an app with no `idPrefix`, such as a
   `client:only` island); an `id` the page passes wins.
 - **Static first:** a component is props and a template, with no `onMounted`, unless it can't
-  work without JavaScript (rule 3). Then:
+  work without JavaScript (rule 3). The one exception is rkui-plots' Plot, whose `onMounted`
+  animates data changes; it only runs when Vue mounts the Plot, so a static Astro Plot ships and
+  runs nothing. Otherwise:
   - its behaviour lives in the `.vue` file: event handlers in the template, `ref`s and small
     functions. Plain geometry and maths stay in `src/shared/*.js`;
   - it says in its header comment that it needs `client:visible` in an Astro page, and what it
@@ -195,7 +203,7 @@ Every component follows these, so a site author learns them once:
     controls, which its CSS selects by class, not on whatever happens to be outermost: CodeBlock's `<figure class="rkui-code">`, and Stepper's
     `.rkui-stepper` div, which sits inside the Field's frame when there is one;
   - an error it throws (a Folder with no Tab) stops the build: the docs site sets
-    `throwUnhandledErrorInProduction` (`site/src/vue-app.js`).
+    `throwUnhandledErrorInProduction` (`packages/docs-kit/vue-app.js`).
 - **Using one from Astro:** a component with behaviour gets `client:visible`; every other one gets
   no directive and ships no JavaScript. No inline event handlers.
 - **Values worked out from props are `computed`:** with props destructured, a top-level `const`
@@ -215,8 +223,8 @@ Every component follows these, so a site author learns them once:
   Native elements with a utility class (`<span class="rkui-visually-hidden">`) are fine.
 - **Demos in the docs:** written inline in the MDX page, inside `<Demo>`, as an Astro page writes
   them, with one import per component at the top of the page and `client:visible` on each
-  component that runs in the browser. `site/demo-source.js` copies the source into Demo's `astro`
-  prop, and Demo generates the Vue and HTML tabs from it.
+  component that runs in the browser. `packages/docs-kit/demo-source.js` copies the source into
+  Demo's `astro` prop, and Demo generates the Vue and HTML tabs from it.
   - A demo is a `.vue` file in `site/src/examples/`, passed as `vue={…}`, only when it needs one:
     a widget (`ref`, `v-model`, `@event`; its Demo is marked `widget`), script logic, a `<style>`
     a `style` attribute can't replace, a helper component of its own, or text that Markdown would

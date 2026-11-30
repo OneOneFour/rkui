@@ -13,6 +13,7 @@ Published on npm as `@oneonefour/rkui`.
 | `src/` | The library itself, one folder per component under `components/` (its Vue component, its CSS, and the `*-element.ts` that registers its custom element if it has behaviour), with `tokens/`, `base/` (fonts, type, base styles), `shared/` (helpers more than one component uses), `head-scripts/` (scripts to paste inline into `<head>`), `fonts/` and `icons/` (the icon set and sources) | yes |
 | `astro/` | The Astro integration, `@oneonefour/rkui/astro`: page setup (head scripts, one Vue, fonts as files, licences) and, in MDX, fenced code as CodeBlock and dollar maths as Maths and Equation. It sits outside `src/`, which never imports Astro | yes |
 | `site/` | The docs and demo site: every component, with the theme, palette and shadow switches. An Astro app that imports the library as `@oneonefour/rkui/...`, as any site would | no |
+| `packages/docs-kit/` | What the rkui and rkui-plots docs sites share: the Astro config, `Demo`, the API reference, search, the sidebar and the page list. A private workspace package, `@oneonefour/docs-kit`, never published | no |
 | `build/` | Node scripts that build `dist/`: the bundled CSS and JS, the type declarations and the icons | no |
 | `dist/` | The build output (not committed): `rkui.css`, `rkui.js`, `colors.js` (the colour tokens' light and dark hex values, for places CSS can't reach, such as a canvas), `fonts/`, `icons/`, `types/` | yes |
 | `docs/` | The design language (`DESIGN.md`) and the decision record (`DECISIONS.md`) | no |
