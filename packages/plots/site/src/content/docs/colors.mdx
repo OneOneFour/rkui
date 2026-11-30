@@ -1,0 +1,144 @@
+---
+title: Colours
+description: The plots' series colours, colour scales and shading recipes, in both themes.
+group: Foundations
+order: 10
+---
+
+import ColorScale from '@oneonefour/rkui-plots/components/color-scale/ColorScale.vue'
+import ScaleStep from '@oneonefour/rkui-plots/components/color-scale/ScaleStep.vue'
+import { DIVERGING, SEQUENTIAL } from '@oneonefour/rkui-plots/shared/steps.ts'
+import { HUES } from '@oneonefour/rkui/shared/hues.ts'
+import TextToCome from '@oneonefour/docs-kit/components/TextToCome.astro'
+
+export const themes = ['light', 'dark']
+export const palettes = ['cream', 'slate', 'greige']
+export const pane = (theme) =>
+  `color-scheme: ${theme}; display: flex; flex-wrap: wrap; gap: var(--rkui-space-3); padding: var(--rkui-space-4); background: var(--rkui-surface); color: var(--rkui-fg)`
+export const stack = (theme) =>
+  `color-scheme: ${theme}; display: grid; gap: var(--rkui-space-4); padding: var(--rkui-space-4); background: var(--rkui-surface); color: var(--rkui-fg)`
+export const swatch = (color) =>
+  `display: block; inline-size: 4.5rem; block-size: 2.5rem; border: var(--rkui-outline-width) solid var(--rkui-line); border-radius: calc(var(--rkui-radius) / 2); background: ${color}`
+export const name = 'margin: 0; font-size: var(--rkui-step--1)'
+
+<TextToCome />
+
+## Series
+
+<TextToCome />
+
+{themes.map((theme) => (
+  <div style={pane(theme)}>
+    {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+      <figure style="margin: 0">
+        <span style={swatch(`var(--rkui-plot-${n})`)} />
+        <figcaption style={name}><code>--rkui-plot-{n}</code></figcaption>
+      </figure>
+    ))}
+  </div>
+))}
+
+## Context, grid and bundle
+
+<TextToCome />
+
+{themes.map((theme) => (
+  <div style={pane(theme)}>
+    {['context', 'grid', 'bundle'].map((token) => (
+      <figure style="margin: 0">
+        <span style={swatch(`var(--rkui-plot-${token})`)} />
+        <figcaption style={name}><code>--rkui-plot-{token}</code></figcaption>
+      </figure>
+    ))}
+  </div>
+))}
+
+## Sequential scale
+
+<TextToCome />
+
+{themes.map((theme) => (
+  <div style={stack(theme)}>
+    <ColorScale label="Nine steps" labels>
+      {SEQUENTIAL.map((step) => <ScaleStep step={step} label={step} />)}
+    </ColorScale>
+    <ColorScale label="Five steps" labels>
+      {SEQUENTIAL.filter((_, i) => i % 2 === 0).map((step) => (
+        <ScaleStep step={step} label={step} />
+      ))}
+    </ColorScale>
+  </div>
+))}
+
+## Diverging scale
+
+<TextToCome />
+
+{themes.map((theme) => (
+  <div style={stack(theme)}>
+    <ColorScale label="Five a side" labels>
+      {DIVERGING.map((step) => <ScaleStep step={step} label={step} />)}
+    </ColorScale>
+    <ColorScale label="Three a side" labels>
+      {DIVERGING.filter((step, i) => i % 2 === 0 || step === 'mid').map((step) => (
+        <ScaleStep step={step} label={step} />
+      ))}
+    </ColorScale>
+  </div>
+))}
+
+{themes.map((theme) => (
+  <div style={pane(theme)}>
+    {palettes.map((palette) => (
+      <div data-palette={palette} style="flex: 1 1 12rem; padding: var(--rkui-space-3); background: var(--rkui-surface); color: var(--rkui-fg)">
+        <ColorScale label={palette} labels>
+          <ScaleStep step="cold-1" label="cold-1" />
+          <ScaleStep step="mid" label="mid" />
+          <ScaleStep step="warm-1" label="warm-1" />
+        </ColorScale>
+      </div>
+    ))}
+  </div>
+))}
+
+## Fill classes
+
+<TextToCome />
+
+## Shading
+
+<TextToCome />
+
+### Fan steps
+
+<TextToCome />
+
+{themes.map((theme) => (
+  <div style={pane(theme)}>
+    {HUES.map((hue) => (
+      <figure style={`margin: 0; --rkui-plot-hue: var(--rkui-${hue})`}>
+        <span style="display: flex">
+          <span style={swatch('var(--rkui-plot-fan-outer)')} />
+          <span style={swatch('var(--rkui-plot-fan-inner)')} />
+          <span style={swatch('var(--rkui-plot-hue)')} />
+        </span>
+        <figcaption style={name}>{hue}: outer, inner, median</figcaption>
+      </figure>
+    ))}
+  </div>
+))}
+
+### The quiet band
+
+<TextToCome />
+
+{themes.map((theme) => (
+  <div style={pane(theme)}>
+    {['quiet-outer', 'quiet-inner', 'quiet-edge'].map((token) => (
+      <figure style="margin: 0">
+        <span style={swatch(`var(--rkui-plot-${token})`)} />
+        <figcaption style={name}><code>--rkui-plot-{token}</code></figcaption>
+      </figure>
+    ))}
+  </div>
+))}

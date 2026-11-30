@@ -1,0 +1,61 @@
+/* A track: a value axis drawn in HTML across a row, for ValueRows, so its text stays its true
+   size at any width. A mark on it sits at --rkui-plot-track-at, a percentage of the way along
+   from its start, and is centred there. The inset keeps a mark at either end inside the column.
+   Under it, the labels at its ends and its reference (TrackTicks.vue). */
+
+.rkui-plot-track {
+  position: relative;
+  display: block;
+  margin-inline: 0.5rem;
+}
+
+.rkui-plot-track-mark {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--rkui-plot-track-at);
+  box-sizing: border-box;
+  translate: -50% -50%;
+}
+
+/* In right-to-left text the track runs from the right, so a centred mark moves the other way. */
+.rkui-plot-track-mark:dir(rtl) {
+  translate: 50% -50%;
+}
+
+.rkui-plot-track-ticks {
+  position: relative;
+  display: block;
+  container-type: inline-size;
+  block-size: 1.5em;
+  margin-inline: 0.5rem;
+  color: var(--rkui-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The end labels sit inside the track's ends; any other is centred on its value. */
+.rkui-plot-track-tick {
+  position: absolute;
+  inset-block-start: 0.2em;
+  white-space: nowrap;
+}
+
+.rkui-plot-track-tick--start {
+  inset-inline-start: 0;
+}
+
+.rkui-plot-track-tick--end {
+  inset-inline-end: 0;
+}
+
+/* The reference's label is cut to nothing on a track narrower than --rkui-plot-track-need, the
+   width on which it clears the ends' labels (track.ts): there the clamp's middle term is below 0. */
+.rkui-plot-track-tick--middle {
+  inset-inline-start: var(--rkui-plot-track-at);
+  max-inline-size: clamp(0px, (100cqi - var(--rkui-plot-track-need)) * 1000, 100cqi);
+  overflow: hidden;
+  translate: -50% 0;
+}
+
+.rkui-plot-track-tick--middle:dir(rtl) {
+  translate: 50% 0;
+}

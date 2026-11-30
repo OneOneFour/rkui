@@ -1,0 +1,302 @@
+/* Diagrams (FlowChart, Graph, Network): nodes and links drawn in SVG on the server, in the toon
+   look. Nodes are flat fills with the ink outline, on the hard shadow; links are lines in the
+   outline colour. Each diagram's own CSS adds its shapes and its loop. */
+
+/* The div around a diagram. A looping one (a FlowChart with a run, every Network) is a Motion,
+   with its Pause button above the diagram. */
+.rkui-plot-diagram-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: var(--rkui-space-3);
+}
+
+.rkui-plot-diagram {
+  display: block;
+  /* As wide as its viewBox at 16px to the rem, so it grows with the reader's text size. */
+  inline-size: calc(var(--rkui-plot-diagram-width) * 1rem / 16);
+  max-inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+  color: var(--rkui-fg);
+  font-family: var(--rkui-font-body);
+  /* In SVG units: --rkui-step--1 at 16px to the rem, as diagram-text.ts sizes the nodes for. */
+  font-size: 12.8px;
+
+  /* A link's colour and width, which a diagram's own CSS may change. */
+  --rkui-plot-link-stroke: var(--rkui-line-unfilled);
+  --rkui-plot-link-width: 2;
+}
+
+.rkui-plot-diagram-edge {
+  fill: none;
+  stroke: var(--rkui-plot-link-stroke);
+  stroke-width: var(--rkui-plot-link-width);
+  stroke-linejoin: round;
+  transition:
+    stroke var(--rkui-duration-fast) ease,
+    stroke-width var(--rkui-duration-fast) ease;
+}
+
+.rkui-plot-diagram-arrowhead {
+  fill: var(--rkui-line-unfilled);
+  transition: fill var(--rkui-duration-fast) ease;
+}
+
+/* A node with no hue is the raised colour, edged in the unfilled-outline colour so it shows on
+   the dark page. */
+.rkui-plot-diagram-node {
+  --rkui-plot-node-fill: var(--rkui-raised);
+  --rkui-plot-node-text: var(--rkui-fg);
+  --rkui-plot-node-edge: var(--rkui-line-unfilled);
+}
+
+/* A node's hard shadow is two copies of its shape under it, since Safari draws no CSS
+   drop-shadow() on SVG shapes. As --rkui-shadow is, it is the shadow at the offset, on a copy
+   widened by --rkui-outline-width in --rkui-shadow-edge. Each copy's stroke takes it out to the
+   shape's outline, and the edge's a further outline width. */
+.rkui-plot-diagram-shadow {
+  fill: var(--rkui-shadow-color);
+  stroke: var(--rkui-shadow-color);
+  stroke-width: var(--rkui-outline-width);
+  translate: var(--rkui-shadow-offset-x) var(--rkui-shadow-offset-y);
+}
+
+.rkui-plot-diagram-shadow--edge {
+  fill: var(--rkui-shadow-edge);
+  stroke: var(--rkui-shadow-edge);
+  stroke-width: calc(3 * var(--rkui-outline-width));
+}
+
+/* With data-shadow="color", a node in a hue casts the shade of its fill (shadow-color.css). The
+   copies carry it, as --rkui-extrusion doesn't inherit. */
+.rkui-plot-diagram-node--filled .rkui-plot-diagram-shadow {
+  --rkui-shade-of: var(--rkui-plot-node-fill);
+  --rkui-extrusion: var(--rkui-shade);
+}
+
+/* A node in a hue: hueVars() sets its fill and text */
+.rkui-plot-diagram-node--filled {
+  --rkui-plot-node-edge: var(--rkui-line);
+}
+
+.rkui-plot-diagram-shape {
+  fill: var(--rkui-plot-node-fill);
+  stroke: var(--rkui-plot-node-edge);
+  stroke-width: var(--rkui-outline-width);
+}
+
+.rkui-plot-diagram-label {
+  fill: var(--rkui-plot-node-text);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.rkui-plot-diagram-note {
+  fill: var(--rkui-muted);
+  font-style: italic;
+}
+
+/* A lit node, as on a run: in --rkui-selected, filled or not, casting the shade of it with
+   data-shadow="color". With -pop it also pops in place as it lights, since it isn't clickable. */
+.rkui-plot-diagram-lit {
+  --rkui-plot-node-fill: var(--rkui-selected);
+  --rkui-plot-node-text: var(--rkui-on-selected);
+  --rkui-plot-node-edge: var(--rkui-line);
+}
+
+.rkui-plot-diagram-lit .rkui-plot-diagram-shadow {
+  --rkui-shade-of: var(--rkui-plot-node-fill);
+  --rkui-extrusion: var(--rkui-shade);
+}
+
+.rkui-plot-diagram-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rkui-plot-diagram-pop var(--rkui-plot-window) var(--rkui-plot-start) infinite;
+}
+
+@keyframes rkui-plot-diagram-pop {
+  0% {
+    scale: 1;
+    animation-timing-function: var(--rkui-ease-snap);
+  }
+
+  15%,
+  85% {
+    scale: 1.08;
+  }
+
+  100% {
+    scale: 1;
+  }
+}
+
+/* A dot that travels along a link. A dash of almost no length with round caps is a dot; its
+   pattern repeats every two path lengths (pathLength="1"), so only one dot is ever on the path.
+   A dash offset of 0 puts it at the start, -1 at the end, and 0.5, at rest, off both ends. */
+.rkui-plot-diagram-pulse {
+  fill: none;
+  stroke-dasharray: 0.001 2;
+  stroke-dashoffset: 0.5;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.rkui-plot-diagram-pulse-casing {
+  stroke: var(--rkui-line);
+  stroke-width: 10;
+}
+
+.rkui-plot-diagram-pulse-dot {
+  stroke: var(--rkui-selected);
+  stroke-width: 6;
+}
+
+/* The focus band is a copy of the shape under it, with a stroke wide enough to show
+   --rkui-focus-width of it outside the ink outline. As elsewhere, the shadow goes while focused. */
+.rkui-plot-diagram-focus {
+  display: none;
+  fill: none;
+  stroke: var(--rkui-focus);
+  stroke-width: calc(var(--rkui-outline-width) + 2 * var(--rkui-focus-width));
+}
+
+.rkui-plot-diagram-node:focus-visible {
+  outline: none;
+}
+
+.rkui-plot-diagram-node:focus-visible .rkui-plot-diagram-shadow {
+  display: none;
+}
+
+.rkui-plot-diagram-node:focus-visible .rkui-plot-diagram-focus {
+  display: inline;
+}
+
+/* While a node is hovered or focused, diagram-enhance.js lights its links and dims the rest. */
+.rkui-plot-diagram-link {
+  transition: opacity var(--rkui-duration-fast) ease;
+}
+
+.rkui-plot-diagram[data-rkui-plot-lighting] .rkui-plot-diagram-link:not([data-rkui-plot-lit]) {
+  opacity: 0.2;
+}
+
+.rkui-plot-diagram [data-rkui-plot-lit] .rkui-plot-diagram-edge {
+  stroke: var(--rkui-fg);
+  stroke-width: 3;
+}
+
+.rkui-plot-diagram [data-rkui-plot-lit] .rkui-plot-diagram-arrowhead {
+  fill: var(--rkui-fg);
+}
+
+/* The gate. A diagram loops every --rkui-plot-steps steps of --rkui-plot-step. A part that moves
+   in only some of them is a gate: it starts --rkui-plot-at steps into the loop, and for the
+   --rkui-plot-for steps after that --rkui-plot-gate is 1 or more, and 0 or less for the rest of
+   the loop. It counts down in whole steps, from --rkui-plot-for to --rkui-plot-for less
+   --rkui-plot-steps. Inside it, -on shows a part only in those steps and -off hides one only
+   then, and a part's keyframes describe just those steps: it runs for --rkui-plot-window from
+   --rkui-plot-start, and repeats. A browser without @property shows the -on parts half the time. */
+@property --rkui-plot-gate {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.rkui-plot-gate {
+  --rkui-plot-window: calc(var(--rkui-plot-for, 1) * var(--rkui-plot-step));
+  --rkui-plot-start: calc(var(--rkui-plot-at, 0) * var(--rkui-plot-step));
+
+  animation: rkui-plot-gate calc(var(--rkui-plot-steps) * var(--rkui-plot-step))
+    steps(var(--rkui-plot-steps), jump-end) var(--rkui-plot-start) infinite;
+}
+
+@keyframes rkui-plot-gate {
+  from {
+    --rkui-plot-gate: var(--rkui-plot-for, 1);
+  }
+
+  to {
+    --rkui-plot-gate: calc(var(--rkui-plot-for, 1) - var(--rkui-plot-steps));
+  }
+}
+
+/* Opacity is clamped between 0 and 1, so the gate's counts read as shown or hidden. */
+.rkui-plot-gate-on {
+  opacity: var(--rkui-plot-gate);
+}
+
+.rkui-plot-gate-off {
+  opacity: calc(1 - var(--rkui-plot-gate));
+}
+
+/* diagram-enhance.js pauses a diagram while it is off screen. */
+.rkui-plot-diagram[data-rkui-plot-paused] * {
+  animation-play-state: paused;
+}
+
+/* Under reduced motion nothing loops: with its gates shut, a diagram shows its resting state. The
+   -on parts are hidden outright too, for a browser without @property, where the gate has no
+   value. */
+@media (prefers-reduced-motion: reduce) {
+  .rkui-plot-diagram :is(.rkui-plot-gate, .rkui-plot-gate *) {
+    animation: none;
+  }
+
+  .rkui-plot-diagram .rkui-plot-gate-on {
+    opacity: 0;
+  }
+
+  /* Nothing loops, so there is nothing to pause. */
+  .rkui-plot-diagram-frame > .rkui-motion-pause {
+    display: none;
+  }
+}
+
+/* Forced colours: system colours throughout, with the moving and lit parts in Highlight. */
+@media (forced-colors: active) {
+  .rkui-plot-diagram {
+    forced-color-adjust: none;
+  }
+
+  .rkui-plot-diagram-shadow {
+    display: none;
+  }
+
+  .rkui-plot-diagram-shape {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .rkui-plot-diagram-label,
+  .rkui-plot-diagram-note,
+  .rkui-plot-diagram-arrowhead {
+    fill: CanvasText;
+  }
+
+  .rkui-plot-diagram-edge,
+  .rkui-plot-diagram-pulse-casing {
+    stroke: CanvasText;
+  }
+
+  .rkui-plot-diagram-pulse-dot,
+  .rkui-plot-diagram-focus,
+  .rkui-plot-diagram [data-rkui-plot-lit] .rkui-plot-diagram-edge {
+    stroke: Highlight;
+  }
+
+  .rkui-plot-diagram [data-rkui-plot-lit] .rkui-plot-diagram-arrowhead {
+    fill: Highlight;
+  }
+
+  .rkui-plot-diagram-lit .rkui-plot-diagram-shape {
+    fill: Highlight;
+  }
+
+  .rkui-plot-diagram-lit .rkui-plot-diagram-label {
+    fill: HighlightText;
+  }
+}

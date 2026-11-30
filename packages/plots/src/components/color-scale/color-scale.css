@@ -1,0 +1,111 @@
+/* ColorScale: the key to a stepped colour scale. The swatches are joined by ink gutters in an
+   ink frame, as a heatmap's cells are; the text under them is small and muted. */
+.rkui-plot-color-scale {
+  color: var(--rkui-muted);
+  font-size: var(--rkui-step--1);
+  font-variant-numeric: tabular-nums;
+}
+
+.rkui-plot-color-scale-label {
+  display: block;
+  margin-block-end: var(--rkui-space-1);
+  color: var(--rkui-fg);
+  font-weight: 600;
+}
+
+/* The frame's ink shows through the gaps between the swatches as the gutters. */
+.rkui-plot-color-scale-steps {
+  display: flex;
+  gap: var(--rkui-outline-width);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: var(--rkui-outline-width) solid var(--rkui-line);
+  border-radius: calc(var(--rkui-radius) / 2);
+  background: var(--rkui-line);
+  list-style: none;
+}
+
+.rkui-plot-color-scale-steps > li {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+/* In forced colours and in print the swatches keep their fills, so the key still matches the
+   plot. */
+.rkui-plot-color-scale-swatch {
+  display: block;
+  block-size: 0.875rem;
+  forced-color-adjust: none;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Each edge value centred under the gutter after its step */
+.rkui-plot-color-scale-edges {
+  position: relative;
+  block-size: 1.4em;
+  margin-block-start: 2px;
+}
+
+.rkui-plot-color-scale-edges > span {
+  position: absolute;
+  inset-inline-start: calc(
+    100% * var(--rkui-plot-color-scale-at) / var(--rkui-plot-color-scale-steps)
+  );
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+/* In right-to-left text the inline start is the right edge, so the value moves the other way. */
+.rkui-plot-color-scale-edges > span:dir(rtl) {
+  translate: 50% 0;
+}
+
+/* A second line under an edge value */
+.rkui-plot-color-scale-edges:has(small) {
+  block-size: 2.6em;
+}
+
+.rkui-plot-color-scale-edges small {
+  display: block;
+  font-size: 0.85em;
+}
+
+/* A label under each step, in columns as wide as the swatches */
+.rkui-plot-color-scale-labels {
+  display: grid;
+  grid-template-columns: repeat(var(--rkui-plot-color-scale-steps), minmax(0, 1fr));
+  margin-block-start: 2px;
+  text-align: center;
+}
+
+.rkui-plot-color-scale-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--rkui-space-3);
+}
+
+/* ScaleDot: a small dot in a step's fill with the ink edge, sized to the text beside it, which
+   keeps its fill in forced colours and in print. A ring with no fill is outlined in the
+   unfilled-outline colour, so it shows on the dark page. */
+.rkui-plot-scale-dot {
+  display: inline-block;
+  inline-size: 0.8em;
+  block-size: 0.8em;
+  vertical-align: -0.05em;
+  border: var(--rkui-outline-width) solid var(--rkui-line);
+  border-radius: 50%;
+  forced-color-adjust: none;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.rkui-plot-scale-dot--empty,
+.rkui-plot-scale-dot--missing {
+  border-color: var(--rkui-line-unfilled);
+}
+
+.rkui-plot-scale-dot--missing {
+  border-style: dashed;
+}

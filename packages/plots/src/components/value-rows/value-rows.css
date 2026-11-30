@@ -1,0 +1,91 @@
+/* ValueRows: forest-plot rows in HTML. The labels take a column as wide as the longest, but at
+   most 45% of the width, and wrap beyond it; every row's track shares the other column, and so
+   one axis (track.css). Each track has a hairline through its middle, and a dashed reference line
+   from its top to its bottom, so with no gap between the rows the line runs through them all. The
+   whisker is the row's hue in a thin ink edge, and the dot the hue in the full ink outline. The
+   marks take --rkui-plot-hue, the first series colour unless the component or the row sets it. */
+
+.rkui-plot-value-rows {
+  --rkui-plot-hue: var(--rkui-plot-1);
+  display: grid;
+  grid-template-columns: fit-content(45%) minmax(0, 1fr);
+  column-gap: var(--rkui-space-3);
+  min-inline-size: 10rem;
+  color: var(--rkui-fg);
+  font-family: var(--rkui-font-body);
+  font-size: var(--rkui-step--1);
+}
+
+/* The list and each row lay their cells out on the outer grid's two columns. */
+.rkui-plot-value-rows-list,
+.rkui-plot-value-rows-list > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.rkui-plot-value-rows-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rkui-plot-value-rows-label {
+  align-self: center;
+  padding-block: var(--rkui-space-1);
+  line-height: 1.2;
+}
+
+.rkui-plot-value-rows-track {
+  min-block-size: 1.75rem;
+}
+
+.rkui-plot-value-rows-track::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  border-block-start: 1px solid var(--rkui-plot-grid);
+}
+
+.rkui-plot-value-rows-reference {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--rkui-plot-track-at);
+  border-inline-start: 1px dashed var(--rkui-muted);
+  translate: -0.5px 0;
+}
+
+.rkui-plot-value-rows-whisker {
+  inline-size: var(--rkui-plot-value-rows-span);
+  min-inline-size: 6px;
+  block-size: 6px;
+  border: 1.5px solid var(--rkui-line);
+  border-radius: var(--rkui-radius-pill);
+  background: var(--rkui-plot-hue);
+}
+
+.rkui-plot-value-rows-dot {
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  border: var(--rkui-outline-width) solid var(--rkui-line);
+  border-radius: 50%;
+  background: var(--rkui-plot-hue);
+}
+
+.rkui-plot-value-rows-axis {
+  grid-column: 2;
+}
+
+/* Forced colours: the marks keep their hue, with their edges and the lines in CanvasText. */
+@media (forced-colors: active) {
+  .rkui-plot-value-rows-whisker,
+  .rkui-plot-value-rows-dot {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+  }
+
+  .rkui-plot-value-rows-reference {
+    border-color: CanvasText;
+  }
+}

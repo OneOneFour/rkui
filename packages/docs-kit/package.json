@@ -1,0 +1,7 @@
+{
+  "name": "@oneonefour/docs-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The docs sites' shared machinery: Demo, the API reference, search, the sidebar, the page list and the Astro config. Never published. Its packages come from the repository root.",
+  "type": "module"
+}

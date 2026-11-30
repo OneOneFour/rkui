@@ -4,7 +4,8 @@
    in with one overshoot; it closes at once.
 
    --rkui-alert-hue and --rkui-alert-on-hue set the band's fill and text (Alert.vue's `hue`);
-   coral (--rkui-coral-solid) when left alone.
+   coral (--rkui-coral-solid) when left alone. A fill pattern's class (pattern.css) on the dialog
+   and on its band lays stripes over both; the band's are its text colour at 25%.
 
    <button class="rkui-button" commandfor="unsaved" command="show-modal">Leave</button>
    <dialog class="rkui-alert" id="unsaved" role="alertdialog" aria-labelledby="unsaved-title"
@@ -24,7 +25,7 @@
   padding: 0;
   border: var(--rkui-outline-width) solid var(--rkui-line-unfilled);
   border-radius: var(--rkui-radius);
-  background: var(--rkui-raised);
+  background-color: var(--rkui-raised);
   color: var(--rkui-fg);
   box-shadow: var(--rkui-shadow);
   overscroll-behavior: contain;
@@ -82,7 +83,9 @@
   border-block-end: var(--rkui-outline-width) solid var(--rkui-line-unfilled);
   border-start-start-radius: calc(var(--rkui-radius) - var(--rkui-outline-width));
   border-start-end-radius: calc(var(--rkui-radius) - var(--rkui-outline-width));
-  background: var(--rkui-alert-hue);
+  --rkui-pattern-ink: color-mix(in srgb, var(--rkui-alert-on-hue) 25%, transparent);
+
+  background-color: var(--rkui-alert-hue);
   color: var(--rkui-alert-on-hue);
 }
 

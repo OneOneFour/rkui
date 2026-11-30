@@ -1,9 +1,12 @@
-# Publishes the package to npm when a GitHub release is published, from main or develop. The
-# release's tag must be the package.json version with a "v" (v0.0.3); otherwise the run fails and
-# nothing is published. A version already on npm is skipped. `npm publish` runs `prepack`, which
+# Publishes a package to npm when a GitHub release is published, from main or develop. The tag
+# names the package and its version:
+# - v0.0.5 publishes the core, @oneonefour/rkui, from the repo root;
+# - plots-v0.0.1 publishes @oneonefour/rkui-plots, from packages/plots.
+# The version must match that package's package.json; otherwise the run fails and nothing is
+# published. A version already on npm is skipped. The core's `npm publish` runs `prepack`, which
 # builds dist/ here on the runner; nothing built is committed.
 #
-# Auth is npm trusted publishing, so no token is stored: the package's Settings on npmjs.com →
+# Auth is npm trusted publishing, so no token is stored: each package's Settings on npmjs.com →
 # Trusted publishing → GitHub Actions, repository OneOneFour/rkui, workflow publish.yml.
 name: Publish to npm
 
@@ -25,23 +28,31 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org
       - id: check
-        name: Check the release tag matches package.json and isn't on npm yet
+        name: Check the release tag matches its package.json and isn't on npm yet
         run: |
-          name="$(node -p "require('./package.json').name")"
-          version="$(node -p "require('./package.json').version")"
-          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
-            echo "::error::The release tag is $GITHUB_REF_NAME but package.json says v$version."
+          case "$GITHUB_REF_NAME" in
+            plots-v*) dir=packages/plots; prefix=plots-v ;;
+            *) dir=.; prefix=v ;;
+          esac
+          name="$(node -p "require('./$dir/package.json').name")"
+          version="$(node -p "require('./$dir/package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$prefix$version" ]; then
+            echo "::error::The release tag is $GITHUB_REF_NAME but $dir/package.json says $prefix$version."
             exit 1
           fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
           if npm view "$name@$version" version > /dev/null 2>&1; then
             echo "$name@$version is already on npm; nothing to publish."
             echo "publish=false" >> "$GITHUB_OUTPUT"
           else
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
+      # npm 11, not the newest: trusted publishing needs 11.5.1 or later, and npm 12 refuses the
+      # icon sources' GitHub tarball (phosphor-raw) and dependencies' install scripts by default.
       - if: steps.check.outputs.publish == 'true'
-        run: npm install -g npm@latest
+        run: npm install -g npm@11
       - if: steps.check.outputs.publish == 'true'
         run: npm ci
       - if: steps.check.outputs.publish == 'true'
         run: npm publish --access public
+        working-directory: ${{ steps.check.outputs.dir }}

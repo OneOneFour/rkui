@@ -3,7 +3,8 @@
    --rkui-section, with --rkui-on-section text; set those on the chip or its group to pass in
    a hue. With no section they invert: an ink fill in light mode, the light foreground in dark.
    A chip can also be a link (<a class="rkui-chip">), with aria-current="page" filling it like a
-   checked one.
+   checked one. A fill pattern's class (pattern.css) lays stripes over the chip; on a checked one
+   they are its text colour at 25%.
 
    <fieldset class="rkui-chip-group">
      <legend class="rkui-visually-hidden">Topic</legend>
@@ -29,7 +30,7 @@
   padding: var(--rkui-space-1) var(--rkui-space-3);
   border: var(--rkui-outline-width) solid var(--rkui-line-unfilled);
   border-radius: var(--rkui-radius-pill);
-  background: var(--rkui-raised);
+  background-color: var(--rkui-raised);
   color: var(--rkui-fg);
   font-weight: 600;
   text-decoration: none;
@@ -55,9 +56,14 @@
 
 .rkui-chip:is(:has(:checked), [aria-current='page']) {
   --rkui-icon-fill: var(--rkui-section, var(--rkui-chip-checked));
+  --rkui-pattern-ink: color-mix(
+    in srgb,
+    var(--rkui-on-section, var(--rkui-chip-on-checked)) 25%,
+    transparent
+  );
 
   border-color: var(--rkui-line);
-  background: var(--rkui-section, var(--rkui-chip-checked));
+  background-color: var(--rkui-section, var(--rkui-chip-checked));
   color: var(--rkui-on-section, var(--rkui-chip-on-checked));
 }
 
@@ -67,7 +73,7 @@
   .rkui-chip:is(:has(:checked), [aria-current='page']) {
     forced-color-adjust: none;
     border-color: Highlight;
-    background: Highlight;
+    background-color: Highlight;
     color: HighlightText;
   }
 }

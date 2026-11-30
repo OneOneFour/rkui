@@ -1,15 +1,19 @@
 ---
 /**
- * The page frame for every docs page: the top bar (the logo, the version, search, the theme switch
- * and a settings drawer for the palette, shadow, highlight and scroll dots), the sidebar of pages
- * and the content column. Only the content column is indexed for search (`data-pagefind-body`).
+ * The rkui docs site's page frame for every docs page: the top bar (rkui's logo, the version, a
+ * link to another docs site when the site names one, search, the theme switch and a settings
+ * drawer for the palette, shadow, highlight and scroll dots), the sidebar of pages and the content
+ * column. Only the content column is indexed for search (`data-pagefind-body`). The rkui-plots
+ * site has its own (packages/plots/site/src/layouts/DocsLayout.astro), from the same docs kit
+ * parts.
  *
  * @param page the docs page being shown; its title and description head the content
  */
 // KaTeX's stylesheet comes first, so rkui's maths styles win.
 import 'katex/dist/katex.min.css'
 import '@oneonefour/rkui/styles.css'
-import '../styles/docs.css'
+import '@oneonefour/docs-kit/styles/docs.css'
+import '../styles/site.css'
 import ThemeToggle from '@oneonefour/rkui/components/theme-toggle/ThemeToggle.vue'
 import Badge from '@oneonefour/rkui/components/badge/Badge.vue'
 import Button from '@oneonefour/rkui/components/button/Button.vue'
@@ -18,14 +22,14 @@ import GearIcon from '@oneonefour/rkui/icons/gear.vue'
 import GitBranchIcon from '@oneonefour/rkui/icons/git-branch.vue'
 import Logo from '@oneonefour/rkui/components/logo/Logo.vue'
 import TopBar from '@oneonefour/rkui/components/topbar/TopBar.vue'
-import HelperBadge from '../components/HelperBadge.astro'
-import JsBadge from '../components/JsBadge.astro'
-import Search from '../components/Search.astro'
+import HelperBadge from '@oneonefour/docs-kit/components/HelperBadge.astro'
+import JsBadge from '@oneonefour/docs-kit/components/JsBadge.astro'
+import Search from '@oneonefour/docs-kit/components/Search.astro'
+import Sidebar from '@oneonefour/docs-kit/components/Sidebar.astro'
+import { gitBranch } from '@oneonefour/docs-kit/lib/git-branch.js'
+import { link, type DocsPage } from '@oneonefour/docs-kit/lib/pages'
+import site from 'docs-site'
 import SettingSwitch from '../components/SettingSwitch.astro'
-import Sidebar from '../components/Sidebar.astro'
-import { link, type DocsPage } from '../lib/pages'
-import { version } from '../../../package.json'
-import { gitBranch } from '../lib/git-branch.js'
 import type { ComponentProps } from 'astro/types'
 
 interface Props {
@@ -38,7 +42,7 @@ const branch = gitBranch()
 
 // The settings drawer's switches (SettingSwitch.astro, the site's own control on rkui's settings
 // API), each under its name and a note on when it shows. The rkui() integration puts the stored
-// choices back before first paint (astro.config.js).
+// choices back before first paint (the docs kit's docs-config.js).
 const switches: {
   setting: ComponentProps<typeof SettingSwitch>['setting']
   name: string
@@ -59,18 +63,23 @@ const switches: {
     <meta name="description" content={description} />
     <meta name="theme-color" content="" />
     <link rel="icon" type="image/x-icon" href={link('favicon.ico')} />
-    <title>{title} · rkui</title>
+    <title>{title} · {site.name}</title>
   </head>
   <body>
     <TopBar flush class="docs-topbar">
-      <Logo href={link()} label="rkui home" variant="motifs" size="2.75rem" />
+      <Logo href={link()} label={`${site.name} home`} variant="motifs" size="2.75rem" />
       <Badge tint title="The version these docs describe">
-        v{version}
+        v{site.version}
       </Badge>
       {branch && (
         <Badge hue="green" title="The git branch these docs were built from">
           <GitBranchIcon class="rkui-icon" /> {branch}
         </Badge>
+      )}
+      {site.other && (
+        <Button small unfilled href={site.other.href}>
+          {site.other.name}
+        </Button>
       )}
       <Search />
       <div class="docs-switches">

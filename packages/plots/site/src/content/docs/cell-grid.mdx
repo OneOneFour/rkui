@@ -1,0 +1,97 @@
+---
+title: Cell grid
+description: A grid of cells filled from a colour scale.
+group: Cells
+order: 21
+component: CellGrid
+---
+
+import ApiReference from '@oneonefour/docs-kit/components/ApiReference.astro'
+import Demo from '@oneonefour/docs-kit/components/Demo.astro'
+import CellGrid from '@oneonefour/rkui-plots/components/cell-grid/CellGrid.vue'
+import ColorScale from '@oneonefour/rkui-plots/components/color-scale/ColorScale.vue'
+import ScaleStep from '@oneonefour/rkui-plots/components/color-scale/ScaleStep.vue'
+import centralPark from '../../data/central-park-tmax.json'
+import gistemp from '../../data/gistemp-monthly.json'
+import TextToCome from '@oneonefour/docs-kit/components/TextToCome.astro'
+
+<TextToCome />
+
+<Demo label="Daily highs in Central Park, January and July 2025, on the sequential scale" stack>
+  <div style="display: flex; flex-wrap: wrap; gap: var(--rkui-space-5)">
+    <CellGrid
+      label="Daily high in January 2025, from Monday to Sunday"
+      columns={7}
+      cells={[
+        null,
+        null,
+        ...centralPark.recent_c
+          .slice(0, 31)
+          .map((value, day) => ({ value, label: `${day + 1}`, title: `${day + 1} January` })),
+      ]}
+      edges={[-5, 0, 5, 10, 15, 20, 25, 30]}
+      unit="°C"
+    />
+    <CellGrid
+      label="Daily high in July 2025, from Monday to Sunday"
+      columns={7}
+      cells={[
+        null,
+        ...centralPark.recent_c
+          .slice(181, 212)
+          .map((value, day) => ({ value, label: `${day + 1}`, title: `${day + 1} July` })),
+      ]}
+      edges={[-5, 0, 5, 10, 15, 20, 25, 30]}
+      unit="°C"
+    />
+  </div>
+  <ColorScale label="Daily high, °C" from="colder" to="warmer" style="max-inline-size: 28rem">
+    <ScaleStep step="seq-1" label="below −5" edge="−5" />
+    <ScaleStep step="seq-2" label="−5 to 0" edge="0" />
+    <ScaleStep step="seq-3" label="0 to 5" edge="5" />
+    <ScaleStep step="seq-4" label="5 to 10" edge="10" />
+    <ScaleStep step="seq-5" label="10 to 15" edge="15" />
+    <ScaleStep step="seq-6" label="15 to 20" edge="20" />
+    <ScaleStep step="seq-7" label="20 to 25" edge="25" />
+    <ScaleStep step="seq-8" label="25 to 30" edge="30" />
+    <ScaleStep step="seq-9" label="30 or more" />
+  </ColorScale>
+</Demo>
+
+Data: New York Central Park (station USW00094728) daily maximum temperature, NOAA GHCN-Daily, accessed 16 November 2026.
+
+## Steps and edges
+
+<TextToCome />
+
+## A grid with no labels
+
+<TextToCome />
+
+<Demo label="Global temperature by month, 2016 to 2025" stack>
+  <CellGrid
+    label="Global temperature anomaly by month, 2016 to 2025: warmer than 1951 to 1980 in every month"
+    columns={12}
+    cells={gistemp.anomaly_c_by_month
+      .slice(-10)
+      .flat()
+      .map((value) => ({ value }))}
+    scale="diverging"
+    edges={[-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1]}
+    size="1.5rem"
+  />
+</Demo>
+
+Data: NASA GISS Surface Temperature Analysis (GISTEMP v4). Credit: NASA GISS/GISTEMP.
+
+## Narrow pages
+
+<TextToCome />
+
+## Screen readers
+
+<TextToCome />
+
+## Reference
+
+<ApiReference component="CellGrid" />

@@ -1,0 +1,80 @@
+/* FlowChart: boxes, pills and decisions joined by arrows (diagram.css). Along its run, each node
+   lights up in --rkui-selected and pops in place as the token arrives, since it isn't clickable;
+   a slow one fills with water while the token waits on it, and drains as the token leaves. */
+
+/* A step of the run: six to --rkui-loop-panel, as long as a sequence's steps should be. */
+.rkui-plot-flow {
+  --rkui-plot-step: calc(var(--rkui-loop-panel) / 6);
+}
+
+/* The token waits out of sight, then leaves for the next node in the last 40% of its step. */
+.rkui-plot-flow-token {
+  animation: rkui-plot-flow-token var(--rkui-plot-window) linear var(--rkui-plot-start) infinite;
+}
+
+@keyframes rkui-plot-flow-token {
+  0%,
+  59.9% {
+    stroke-dashoffset: 0.5;
+  }
+
+  60% {
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+
+/* The water rises while the token waits, and drains as it leaves, in the last fifth of the slow
+   node's two steps. FlowChart.vue sets how far down it shows empty and full. */
+.rkui-plot-flow-water {
+  translate: 0 var(--rkui-plot-flow-empty);
+  animation: rkui-plot-flow-fill var(--rkui-plot-window) ease-in-out var(--rkui-plot-start) infinite;
+}
+
+@keyframes rkui-plot-flow-fill {
+  0%,
+  100% {
+    translate: 0 var(--rkui-plot-flow-empty);
+  }
+
+  70%,
+  80% {
+    translate: 0 var(--rkui-plot-flow-full);
+  }
+}
+
+/* The wave rolls left by one wave length, which FlowChart.vue sets from flow-run.ts, so it seems
+   to run on forever. */
+.rkui-plot-flow-wave {
+  fill: var(--rkui-sky);
+  stroke: var(--rkui-line);
+  stroke-width: var(--rkui-outline-width);
+  animation: rkui-plot-flow-wave var(--rkui-loop-steady) linear infinite;
+}
+
+@keyframes rkui-plot-flow-wave {
+  to {
+    translate: calc(-1 * var(--rkui-plot-flow-wave-length)) 0;
+  }
+}
+
+/* The node's outline again, over the water */
+.rkui-plot-flow-rim {
+  fill: none;
+  stroke: var(--rkui-line);
+  stroke-width: var(--rkui-outline-width);
+}
+
+@media (forced-colors: active) {
+  .rkui-plot-flow-wave {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .rkui-plot-flow-rim {
+    stroke: CanvasText;
+  }
+}

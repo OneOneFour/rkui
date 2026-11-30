@@ -1,0 +1,111 @@
+---
+title: Flow chart
+description: Nodes joined by arrows.
+group: Diagrams
+order: 50
+component: FlowChart
+---
+
+import ApiReference from '@oneonefour/docs-kit/components/ApiReference.astro'
+import Demo from '@oneonefour/docs-kit/components/Demo.astro'
+import FlowChart from '@oneonefour/rkui-plots/components/flow-chart/FlowChart.vue'
+import FlowNode from '@oneonefour/rkui-plots/components/flow-chart/FlowNode.vue'
+import TextToCome from '@oneonefour/docs-kit/components/TextToCome.astro'
+
+<TextToCome />
+
+<Demo label="A review loop" stack>
+  <FlowChart label="Review loop" run="start draft check fix draft check done">
+    <FlowNode id="start" shape="pill" hue="teal" to="draft">Start</FlowNode>
+    <FlowNode id="draft" slow to="check">Draft</FlowNode>
+    <FlowNode id="check" shape="decision" hue="lilac" to="done fix" branches="yes no">Check</FlowNode>
+    <FlowNode id="fix" to="draft">Fix</FlowNode>
+    <FlowNode id="done" shape="pill" hue="green">Done</FlowNode>
+  </FlowChart>
+</Demo>
+
+## Shapes
+
+<TextToCome />
+
+<Demo label="The three shapes" stack>
+  <FlowChart label="Shapes">
+    <FlowNode id="pill" shape="pill" hue="teal" to="box">A pill</FlowNode>
+    <FlowNode id="box" to="decision">A box</FlowNode>
+    <FlowNode id="decision" shape="decision" hue="lilac">A decision</FlowNode>
+  </FlowChart>
+</Demo>
+
+## Links and branches
+
+<TextToCome />
+
+<Demo label="A decision with three branches" stack>
+  <FlowChart label="Sorting the post">
+    <FlowNode id="post" shape="pill" hue="sky" to="sort">Post</FlowNode>
+    <FlowNode id="sort" shape="decision" hue="lilac" to="bills letters bin" branches="bills letters other">Sort</FlowNode>
+    <FlowNode id="bills" hue="yellow">Pay</FlowNode>
+    <FlowNode id="letters" hue="apricot">Reply</FlowNode>
+    <FlowNode id="bin" hue="#8a8f99">Recycle</FlowNode>
+  </FlowChart>
+</Demo>
+
+## Layout
+
+<TextToCome />
+
+<Demo label="Two links back" stack>
+  <FlowChart label="Build and test">
+    <FlowNode id="code" shape="pill" hue="teal" to="build">Code</FlowNode>
+    <FlowNode id="build" to="test">Build</FlowNode>
+    <FlowNode id="test" shape="decision" hue="lilac" to="ship why" branches="pass fail">Test</FlowNode>
+    <FlowNode id="why" shape="decision" hue="lilac" to="code build" branches="style bug">Why?</FlowNode>
+    <FlowNode id="ship" shape="pill" hue="green">Ship</FlowNode>
+  </FlowChart>
+</Demo>
+
+<Demo label="A loop from a decision's upper branch" stack>
+  <FlowChart label="Proofreading">
+    <FlowNode id="write" shape="pill" hue="teal" to="read">Write</FlowNode>
+    <FlowNode id="read" shape="decision" hue="lilac" to="fix send" branches="typos clean">Read</FlowNode>
+    <FlowNode id="fix" to="read">Fix</FlowNode>
+    <FlowNode id="send" shape="pill" hue="green">Send</FlowNode>
+  </FlowChart>
+</Demo>
+
+<Demo label="Branches above and below, placed with row" stack>
+  <FlowChart label="Going out">
+    <FlowNode id="ask" shape="pill" hue="teal" row={1} to="weather">Go out?</FlowNode>
+    <FlowNode id="weather" shape="decision" hue="lilac" row={1} to="stay walk film" branches="rain sun wind">Weather</FlowNode>
+    <FlowNode id="stay">Stay in</FlowNode>
+    <FlowNode id="walk" row={0} hue="yellow">Walk</FlowNode>
+    <FlowNode id="film" row={2} hue="sky">Film</FlowNode>
+  </FlowChart>
+</Demo>
+
+## The run
+
+<TextToCome />
+
+<Demo label="A run with a slow step" stack>
+  <FlowChart label="Making tea" run="kettle boil pour drink">
+    <FlowNode id="kettle" shape="pill" hue="teal" to="boil">Fill the kettle</FlowNode>
+    <FlowNode id="boil" slow to="pour">Boil</FlowNode>
+    <FlowNode id="pour" to="drink">Pour</FlowNode>
+    <FlowNode id="drink" shape="pill" hue="green">Drink</FlowNode>
+  </FlowChart>
+</Demo>
+
+## Reduced motion and pausing
+
+<TextToCome />
+
+## Accessibility
+
+<TextToCome />
+
+## Reference
+
+<ApiReference component="FlowChart" />
+
+<ApiReference component="FlowNode" />

@@ -1,0 +1,25 @@
+/* SmallMultiples: equal panels in a grid that fits as many 20rem columns as its width holds, and
+   one on a phone. 20rem is about a Plot's narrow drawing (330px), so each panel shows it at about
+   its own size. Each panel is a figure with its title above its plot. The grid is as wide as its
+   column, so a flex layout round it measures its height at that width, with the panels wrapped,
+   rather than at the width of every panel in one row. */
+
+.rkui-plot-small-multiples {
+  display: grid;
+  inline-size: 100%;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--rkui-space-5) var(--rkui-space-4);
+}
+
+.rkui-plot-small-multiple {
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.rkui-plot-small-multiple-label {
+  margin-block-end: var(--rkui-space-1);
+  color: var(--rkui-fg);
+  font-family: var(--rkui-font-body);
+  font-size: var(--rkui-step-0);
+  font-weight: 600;
+}

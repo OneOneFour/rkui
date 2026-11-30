@@ -39,7 +39,7 @@ import CaretRightIcon from '@oneonefour/rkui/icons/caret-right.vue'
 import { useComponentId } from '../../shared/component-id'
 import { vLiveChecked } from '../../shared/live-value'
 import { modelWithStart } from '../../shared/model-start'
-import { strayContent } from './tab-items'
+import { strayContent } from '../../shared/slot-html'
 import { readSlotTabs } from './tab-slot'
 
 interface Props {

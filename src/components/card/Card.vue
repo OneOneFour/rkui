@@ -5,8 +5,8 @@
   `<img class="rkui-card-image">` or similar (`slot="image"` in Astro, `<template #image>` in Vue).
   The `heading` slot fills a static card's heading in place of `title`, and may hold controls
   (`slot="heading"` in Astro, `<template #heading>` in Vue). With neither, the card has no heading:
-  name it with `aria-label` or `aria-labelledby`. `class`, `style` and other attributes go on the
-  `<article>`.
+  name it with `aria-label` or `aria-labelledby`. `pattern` lays stripes or dots over the whole
+  card. `class`, `style` and other attributes go on the `<article>`.
 
   @example
   <Card title="Field notes" href="/notes/" meta="Updated today" hue="teal"><p>Recent entries.</p></Card>
@@ -14,6 +14,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { hueVars, type HueOrHex } from '../../shared/hues'
+import { checkPattern, patternClass, type Pattern } from '../../shared/patterns'
 
 interface Props {
   /**
@@ -39,9 +40,19 @@ interface Props {
    * other shadows keep theirs; `--rkui-shadow-lit` when left out.
    */
   hue?: HueOrHex
+  /** A fill pattern over the whole card, 'hatch', 'cross' or 'dots'; plain when left out. */
+  pattern?: Pattern
 }
 
-const { title, href, meta, headingLevel = 3, variant = 'outline', hue } = defineProps<Props>()
+const {
+  title,
+  href,
+  meta,
+  headingLevel = 3,
+  variant = 'outline',
+  hue,
+  pattern,
+} = defineProps<Props>()
 
 /** Whether the card is one link: it needs a title for the link text. */
 const linked = computed(() => Boolean(href && title))
@@ -51,10 +62,13 @@ const look = computed(() => (linked.value ? 'rkui-card--link' : `rkui-card--${va
 
 /** The hue its colour-mode shadow is mixed from. */
 const vars = computed(() => hueVars(hue, { fill: '--rkui-card-hue' }))
+
+/** The pattern's class, checked; none without a pattern. */
+const texture = computed(() => patternClass(checkPattern(pattern, 'Card')))
 </script>
 
 <template>
-  <article :class="['rkui-card', look]" :style="vars">
+  <article :class="['rkui-card', look, texture]" :style="vars">
     <slot name="image" />
     <div class="rkui-card-body">
       <component :is="`h${headingLevel}`" v-if="title || $slots.heading" class="rkui-card-title">

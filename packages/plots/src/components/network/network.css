@@ -1,0 +1,80 @@
+/* Network: round nodes in layers, joined by thin muted links (diagram.css). In each step of the
+   forward pass, pulses travel from one layer to the next, and the nodes they reach squash as they
+   land; the inputs crouch against their outgoing side just before they fire. The last step holds,
+   then the pass starts again. */
+
+/* A step of the pass: four to --rkui-loop-long, as long as a sequence's steps should be. Its
+   links are thin and muted. */
+.rkui-plot-network {
+  --rkui-plot-step: calc(var(--rkui-loop-long) / 4);
+  --rkui-plot-link-stroke: var(--rkui-muted);
+  --rkui-plot-link-width: 1.5;
+}
+
+/* A highlight on the side the light comes from, as far from the centre as the shadow falls on
+   the other side, so it follows the light and the depth. */
+.rkui-plot-network-glint {
+  fill: var(--rkui-glint);
+  translate: calc(-1 * var(--rkui-shadow-offset-x)) calc(-1 * var(--rkui-shadow-offset-y));
+}
+
+/* The pulses travel for the first 80% of their step, then wait out of sight. */
+.rkui-plot-network-pulse {
+  animation: rkui-plot-network-pulse var(--rkui-plot-window) linear var(--rkui-plot-start) infinite;
+}
+
+@keyframes rkui-plot-network-pulse {
+  0% {
+    stroke-dashoffset: 0;
+  }
+
+  80% {
+    stroke-dashoffset: -1;
+  }
+
+  80.1%,
+  100% {
+    stroke-dashoffset: 0.5;
+  }
+}
+
+/* A node squashes against the side its pulses arrive from, then settles. */
+.rkui-plot-network-land {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: rkui-plot-network-land var(--rkui-plot-window) var(--rkui-plot-start) infinite;
+}
+
+.rkui-plot-network-land--input {
+  transform-origin: right center;
+}
+
+@keyframes rkui-plot-network-land {
+  0% {
+    scale: 1;
+  }
+
+  8% {
+    scale: 0.8 1.2;
+    animation-timing-function: ease-out;
+  }
+
+  24% {
+    scale: 1.08 0.94;
+  }
+
+  40% {
+    scale: 0.97 1.03;
+  }
+
+  56%,
+  100% {
+    scale: 1;
+  }
+}
+
+@media (forced-colors: active) {
+  .rkui-plot-network-glint {
+    display: none;
+  }
+}

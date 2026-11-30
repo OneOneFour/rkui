@@ -1,0 +1,32 @@
+---
+/**
+ * The rkui-plots site's logo: a placeholder, for Rob to replace with the site's own. The top bar
+ * shows it as the link home, and the home page shows it large above its title (`home`). Any markup
+ * can go here: an SVG, an image or a component. Until then it is rkui's Logo, with a teal "plots"
+ * badge beside it in the top bar.
+ *
+ * @example
+ * <SiteLogo />
+ * <SiteLogo home />
+ */
+import Badge from '@oneonefour/rkui/components/badge/Badge.vue'
+import Logo from '@oneonefour/rkui/components/logo/Logo.vue'
+import { link } from '@oneonefour/docs-kit/lib/pages'
+import site from 'docs-site'
+
+interface Props {
+  /** The home page's large logo; the top bar's, linking home, when left out. */
+  home?: boolean
+}
+
+const { home = false } = Astro.props
+---
+
+{home ? (
+  <Logo size="min(12rem, 60vw)" />
+) : (
+  <>
+    <Logo href={link()} label={`${site.name} home`} variant="motifs" size="2.75rem" />
+    <Badge hue="teal">plots</Badge>
+  </>
+)}

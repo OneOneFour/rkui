@@ -16,7 +16,7 @@ to the files it covers.
 
 The docs site labels the language of its code specimens with logos from the `simple-icons`
 package (a development dependency, drawn by `site/src/components/LanguageLogo.vue`), and marks the
-helper scripts that only matter in Safari with Safari's (`site/src/components/HelperBadge.astro`).
+helper scripts that only matter in Safari with Safari's (`packages/docs-kit/components/HelperBadge.astro`).
 They are not part of the library: CodeBlock takes its logo from the site that uses it.
 
 | Work | Licence | Source |

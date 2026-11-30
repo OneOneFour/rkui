@@ -1,0 +1,369 @@
+/* Pie: slices as flat fills in --rkui-plot-hue with ink outlines between them and round the edge,
+   on the hard shadow (.rkui-plot-shadow, plot.css), with labels round the pie or a key beside
+   it. The outer div is a Plot's (.rkui-plot, plot.css), so it is a container, takes a Plot's
+   text and labels, and joins the plots' entrance (plot-motion.css). */
+
+/* The drawing and the key sit side by side, the key under the pie in a narrow column. */
+.rkui-plot-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rkui-space-3) var(--rkui-space-5);
+}
+
+/* Drawn at its own size, and only ever shrunk to fit the column. The drawing's div holds the
+   readouts over it. */
+.rkui-plot-pie-drawing {
+  position: relative;
+  max-inline-size: 100%;
+}
+
+.rkui-plot-pie-svg {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+/* With labels, the labelled drawing shows in a column it fits, and the pie alone, with its key,
+   in a narrower one. Where the labels show, the key is still read out. */
+.rkui-plot-pie--labels .rkui-plot-pie-drawing--plain {
+  display: none;
+}
+
+@container (width >= 560px) {
+  .rkui-plot-pie--labels .rkui-plot-pie-key {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@container (width < 560px) {
+  .rkui-plot-pie--labels .rkui-plot-pie-drawing--labelled {
+    display: none;
+  }
+
+  .rkui-plot-pie--labels .rkui-plot-pie-drawing--plain {
+    display: block;
+  }
+}
+
+/* Each slice pops in from the pie's centre, which the drawing sets. */
+.rkui-plot-pie-svg .rkui-plot-in-pop {
+  transform-box: view-box;
+  transform-origin: var(--rkui-plot-pie-center);
+}
+
+.rkui-plot-pie-slice {
+  fill: var(--rkui-plot-hue);
+  stroke: var(--rkui-line);
+  stroke-width: var(--rkui-outline-width);
+  stroke-linejoin: round;
+}
+
+/* ---------- a lit slice ---------- */
+
+/* Hovering a slice, its label or its line in the key, or focusing its line in the key, lights
+   every part of that slice: its raised copy, its label and leader, its line in the key and its
+   readout. Each part names its slice by number in data-rkui-plot-slice (a leader names every
+   slice it leads to). CSS can't match two elements by a number they share, so each number has a
+   line here, for the first 24 slices (LIT_SLICES, pie-layout.ts). A lit part has
+   --rkui-plot-pie-lit: 1, and a focused one --rkui-plot-pie-focused: 1 as well; the rules below
+   work from them. Hover counts only where the pointer can hover. */
+@media (hover: hover) {
+  .rkui-plot-pie:has([data-rkui-plot-slice~='0']:hover) [data-rkui-plot-slice~='0'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='1']:hover) [data-rkui-plot-slice~='1'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='2']:hover) [data-rkui-plot-slice~='2'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='3']:hover) [data-rkui-plot-slice~='3'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='4']:hover) [data-rkui-plot-slice~='4'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='5']:hover) [data-rkui-plot-slice~='5'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='6']:hover) [data-rkui-plot-slice~='6'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='7']:hover) [data-rkui-plot-slice~='7'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='8']:hover) [data-rkui-plot-slice~='8'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='9']:hover) [data-rkui-plot-slice~='9'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='10']:hover) [data-rkui-plot-slice~='10'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='11']:hover) [data-rkui-plot-slice~='11'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='12']:hover) [data-rkui-plot-slice~='12'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='13']:hover) [data-rkui-plot-slice~='13'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='14']:hover) [data-rkui-plot-slice~='14'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='15']:hover) [data-rkui-plot-slice~='15'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='16']:hover) [data-rkui-plot-slice~='16'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='17']:hover) [data-rkui-plot-slice~='17'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='18']:hover) [data-rkui-plot-slice~='18'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='19']:hover) [data-rkui-plot-slice~='19'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='20']:hover) [data-rkui-plot-slice~='20'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='21']:hover) [data-rkui-plot-slice~='21'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='22']:hover) [data-rkui-plot-slice~='22'],
+  .rkui-plot-pie:has([data-rkui-plot-slice~='23']:hover) [data-rkui-plot-slice~='23'] {
+    --rkui-plot-pie-lit: 1;
+  }
+}
+
+.rkui-plot-pie:has([data-rkui-plot-slice~='0']:focus-visible) [data-rkui-plot-slice~='0'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='1']:focus-visible) [data-rkui-plot-slice~='1'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='2']:focus-visible) [data-rkui-plot-slice~='2'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='3']:focus-visible) [data-rkui-plot-slice~='3'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='4']:focus-visible) [data-rkui-plot-slice~='4'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='5']:focus-visible) [data-rkui-plot-slice~='5'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='6']:focus-visible) [data-rkui-plot-slice~='6'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='7']:focus-visible) [data-rkui-plot-slice~='7'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='8']:focus-visible) [data-rkui-plot-slice~='8'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='9']:focus-visible) [data-rkui-plot-slice~='9'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='10']:focus-visible) [data-rkui-plot-slice~='10'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='11']:focus-visible) [data-rkui-plot-slice~='11'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='12']:focus-visible) [data-rkui-plot-slice~='12'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='13']:focus-visible) [data-rkui-plot-slice~='13'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='14']:focus-visible) [data-rkui-plot-slice~='14'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='15']:focus-visible) [data-rkui-plot-slice~='15'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='16']:focus-visible) [data-rkui-plot-slice~='16'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='17']:focus-visible) [data-rkui-plot-slice~='17'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='18']:focus-visible) [data-rkui-plot-slice~='18'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='19']:focus-visible) [data-rkui-plot-slice~='19'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='20']:focus-visible) [data-rkui-plot-slice~='20'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='21']:focus-visible) [data-rkui-plot-slice~='21'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='22']:focus-visible) [data-rkui-plot-slice~='22'],
+.rkui-plot-pie:has([data-rkui-plot-slice~='23']:focus-visible) [data-rkui-plot-slice~='23'] {
+  --rkui-plot-pie-lit: 1;
+  --rkui-plot-pie-focused: 1;
+}
+
+/* A lit slice leaves its place in the pie while its raised copy is out, so only one of it shows.
+   The slice and its shadow's edge go, and its shadow moves up into its place, so the gap it
+   leaves is the shadow's colour, joining the copy's shadow. The slice goes by opacity, so its
+   place can still be hovered. */
+.rkui-plot-pie-svg > g.rkui-plot-in-pop,
+.rkui-plot-pie-svg > .rkui-plot-shadow--edge[data-rkui-plot-slice] {
+  opacity: calc(1 - var(--rkui-plot-pie-lit, 0));
+}
+
+.rkui-plot-pie-svg > .rkui-plot-shadow[data-rkui-plot-slice] {
+  translate: calc((1 - var(--rkui-plot-pie-lit, 0)) * var(--rkui-shadow-offset-x))
+    calc((1 - var(--rkui-plot-pie-lit, 0)) * var(--rkui-shadow-offset-y));
+}
+
+/* Only the slice itself is hovered, not its shadow. */
+.rkui-plot-pie-svg .rkui-plot-shadow {
+  pointer-events: none;
+}
+
+/* The raised copy: hidden until it is lit, then out from the centre through the slice's middle,
+   and towards the light, on the hover shadow, as a cell's copy is (cell-pop.css). It shows at
+   once and slides out on the snap. Focused, it is out at once, with the focus band in place of
+   its shadow, as the band never animates. The pull is eight lifts, so under reduced motion, where
+   the lift is 0, the copy stays in place. */
+.rkui-plot-pie-pop {
+  --rkui-plot-pie-lit-pull: calc(8 * var(--rkui-lift-offset));
+
+  opacity: var(--rkui-plot-pie-lit, 0);
+  pointer-events: none;
+  translate: calc(
+      var(--rkui-plot-pie-lit, 0) *
+        (var(--rkui-plot-pie-out-x) * var(--rkui-plot-pie-lit-pull) - var(--rkui-lift-offset-x))
+    )
+    calc(
+      var(--rkui-plot-pie-lit, 0) *
+        (var(--rkui-plot-pie-out-y) * var(--rkui-plot-pie-lit-pull) - var(--rkui-lift-offset-y))
+    );
+  transition: translate calc((1 - var(--rkui-plot-pie-focused, 0)) * var(--rkui-duration-spring))
+    var(--rkui-ease-snap);
+}
+
+.rkui-plot-pie-pop > .rkui-plot-shadow {
+  opacity: calc(1 - var(--rkui-plot-pie-focused, 0));
+  translate: calc(var(--rkui-shadow-dx) * var(--rkui-shadow-offset-hover))
+    calc(var(--rkui-shadow-dy) * var(--rkui-shadow-offset-hover));
+}
+
+/* The focus band: a copy of the slice under it, wide enough to show --rkui-focus-width of it
+   outside the ink outline, as a diagram node's is. */
+.rkui-plot-pie-focus {
+  fill: none;
+  stroke: var(--rkui-focus);
+  stroke-width: calc(var(--rkui-outline-width) + 2 * var(--rkui-focus-width));
+  stroke-linejoin: round;
+  opacity: var(--rkui-plot-pie-focused, 0);
+}
+
+/* A lit label's value is in the text colour, and its leader in the text colour and thicker. A
+   leader is never hovered itself, as it may lead to more than one slice. */
+.rkui-plot-pie-svg .rkui-plot-label--quiet {
+  fill: color-mix(
+    in oklab,
+    var(--rkui-fg) calc(var(--rkui-plot-pie-lit, 0) * 100%),
+    var(--rkui-muted)
+  );
+}
+
+.rkui-plot-pie-svg .rkui-plot-leader {
+  stroke: color-mix(
+    in oklab,
+    var(--rkui-fg) calc(var(--rkui-plot-pie-lit, 0) * 100%),
+    var(--rkui-muted)
+  );
+  stroke-width: calc(1px + var(--rkui-plot-pie-lit, 0) * 1px);
+  pointer-events: none;
+}
+
+/* The readout, with legend 'none': a tooltip pointing at the slice's middle and opening over the
+   pie, so it stays within the drawing. Its anchor takes no room and is never hovered itself. It
+   shows and goes at once with its slice, so it follows the pointer from slice to slice. The
+   drawing isn't mirrored in right-to-left text, so it is placed by left and right. */
+.rkui-plot-pie-tip.rkui-tooltip {
+  position: absolute;
+  display: block;
+  inline-size: 0;
+  block-size: 0;
+  pointer-events: none;
+}
+
+.rkui-plot-pie-tip > .rkui-tooltip-bubble {
+  inset-inline: auto;
+  opacity: var(--rkui-plot-pie-lit, 0);
+  visibility: visible;
+  translate: 0 0;
+  transition: none;
+}
+
+.rkui-plot-pie-tip > .rkui-tooltip-bubble::before {
+  inset-inline: auto;
+  translate: 0 -50%;
+}
+
+/* Opening right, from 1rem left of the point, its tail over the point; or left, the same way
+   round. The tail's inset takes off half its width (0.625rem, tooltip.css). */
+.rkui-plot-pie-tip--right > .rkui-tooltip-bubble {
+  left: -1rem;
+}
+
+.rkui-plot-pie-tip--right > .rkui-tooltip-bubble::before {
+  left: calc(1rem - 0.625rem / 2);
+}
+
+.rkui-plot-pie-tip--left > .rkui-tooltip-bubble {
+  right: -1rem;
+}
+
+.rkui-plot-pie-tip--left > .rkui-tooltip-bubble::before {
+  right: calc(1rem - 0.625rem / 2);
+}
+
+/* ---------- key ---------- */
+
+.rkui-plot-pie-key {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rkui-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rkui-plot-pie-key > li {
+  display: flex;
+  align-items: center;
+  gap: var(--rkui-space-2);
+}
+
+/* A focused line shows the focus band round its slice's raised copy, not round itself, so the band
+   shows once, and in the same place whichever legend is shown. */
+.rkui-plot-pie-key > li:focus-visible {
+  outline: none;
+}
+
+/* A block of the slice's fill, and its pattern, with the ink edge. Big enough to show a tile of
+   the pattern. In forced colours and in print it keeps its fill, so the key still matches the
+   pie. */
+.rkui-plot-pie-swatch {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  border: var(--rkui-outline-width) solid var(--rkui-line);
+  border-radius: calc(var(--rkui-radius) / 4);
+  forced-color-adjust: none;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* A lit line's swatch pops as its slice does: it rises two lifts towards the light onto the hard
+   shadow, which grows from under it, on the snap. Under reduced motion it stays in place and the
+   shadow still shows. With data-shadow="color" it casts the shade of its hue. */
+.rkui-plot-pie-swatch {
+  --rkui-shade-of: var(--rkui-plot-hue);
+  --rkui-extrusion: var(--rkui-shade);
+  --rkui-plot-pie-swatch-x: calc(var(--rkui-plot-pie-lit, 0) * var(--rkui-shadow-offset-x));
+  --rkui-plot-pie-swatch-y: calc(var(--rkui-plot-pie-lit, 0) * var(--rkui-shadow-offset-y));
+
+  translate: calc(var(--rkui-plot-pie-lit, 0) * -2 * var(--rkui-lift-offset-x))
+    calc(var(--rkui-plot-pie-lit, 0) * -2 * var(--rkui-lift-offset-y));
+  box-shadow:
+    var(--rkui-plot-pie-swatch-x) var(--rkui-plot-pie-swatch-y) 0 var(--rkui-shadow-color),
+    var(--rkui-plot-pie-swatch-x) var(--rkui-plot-pie-swatch-y) 0
+      calc(var(--rkui-plot-pie-lit, 0) * var(--rkui-outline-width)) var(--rkui-shadow-edge);
+  transition:
+    translate var(--rkui-duration-spring) var(--rkui-ease-snap),
+    box-shadow var(--rkui-duration-spring) var(--rkui-ease-snap);
+}
+
+.rkui-plot-pie-key-name {
+  font-weight: 600;
+}
+
+.rkui-plot-pie-key-detail {
+  color: color-mix(
+    in oklab,
+    var(--rkui-fg) calc(var(--rkui-plot-pie-lit, 0) * 100%),
+    var(--rkui-muted)
+  );
+  font-variant-numeric: tabular-nums;
+}
+
+/* Forced colours: the outlines in CanvasText, and no shadows (plot.css). The slices keep their
+   hues, so they stay apart. A lit slice's raised copy, label, leader, and swatch and words in the
+   key are in Highlight, as is the focus band. */
+@media (forced-colors: active) {
+  .rkui-plot-pie-slice {
+    forced-color-adjust: none;
+    stroke: CanvasText;
+  }
+
+  .rkui-plot-pie-swatch {
+    border-color: color-mix(
+      in srgb,
+      Highlight calc(var(--rkui-plot-pie-lit, 0) * 100%),
+      CanvasText
+    );
+    box-shadow: none;
+  }
+
+  .rkui-plot-pie-pop > .rkui-plot-pie-slice {
+    stroke: Highlight;
+  }
+
+  .rkui-plot-pie-focus {
+    forced-color-adjust: none;
+    stroke: Highlight;
+  }
+
+  .rkui-plot-pie-svg .rkui-plot-label {
+    fill: color-mix(in srgb, Highlight calc(var(--rkui-plot-pie-lit, 0) * 100%), CanvasText);
+    stroke: Canvas;
+  }
+
+  .rkui-plot-pie-svg .rkui-plot-leader {
+    stroke: color-mix(in srgb, Highlight calc(var(--rkui-plot-pie-lit, 0) * 100%), CanvasText);
+  }
+
+  /* Its own colours, so the mix of two system colours isn't forced back to CanvasText. */
+  .rkui-plot-pie-key > li {
+    forced-color-adjust: none;
+    color: color-mix(in srgb, Highlight calc(var(--rkui-plot-pie-lit, 0) * 100%), CanvasText);
+  }
+
+  .rkui-plot-pie-key-detail {
+    color: inherit;
+  }
+}

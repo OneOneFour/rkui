@@ -1,0 +1,354 @@
+---
+title: Patterns
+description: Hatch, cross and dots over any surface.
+group: Foundations
+order: 13.5
+new: true
+---
+
+import Demo from '@oneonefour/docs-kit/components/Demo.astro'
+import Alert from '@oneonefour/rkui/components/alert/Alert.vue'
+import Badge from '@oneonefour/rkui/components/badge/Badge.vue'
+import Button from '@oneonefour/rkui/components/button/Button.vue'
+import Callout from '@oneonefour/rkui/components/callout/Callout.vue'
+import Card from '@oneonefour/rkui/components/card/Card.vue'
+import Chip from '@oneonefour/rkui/components/chip/Chip.vue'
+import ChipGroup from '@oneonefour/rkui/components/chip/ChipGroup.vue'
+import Progress from '@oneonefour/rkui/components/progress/Progress.vue'
+import StickyNote from '@oneonefour/rkui/components/sticky-note/StickyNote.vue'
+import TextToCome from '@oneonefour/docs-kit/components/TextToCome.astro'
+
+<TextToCome />
+
+## The three patterns
+
+<TextToCome />
+
+<Demo label="The pattern classes on a plain div">
+  <div
+    class="rkui-pattern-hatch"
+    style="inline-size: 8rem; block-size: 5rem; border: var(--rkui-outline-width) solid var(--rkui-line); border-radius: var(--rkui-radius); background-color: var(--rkui-raised)"
+  ></div>
+  <div
+    class="rkui-pattern-cross"
+    style="inline-size: 8rem; block-size: 5rem; border: var(--rkui-outline-width) solid var(--rkui-line); border-radius: var(--rkui-radius); background-color: var(--rkui-raised)"
+  ></div>
+  <div
+    class="rkui-pattern-dots"
+    style="inline-size: 8rem; block-size: 5rem; border: var(--rkui-outline-width) solid var(--rkui-line); border-radius: var(--rkui-radius); background-color: var(--rkui-raised)"
+  ></div>
+</Demo>
+
+<Demo label="The pattern classes on a teal div and a navy div with its own ink">
+  <div
+    class="rkui-pattern-hatch"
+    style="inline-size: 8rem; block-size: 5rem; border: var(--rkui-outline-width) solid var(--rkui-line); border-radius: var(--rkui-radius); background-color: var(--rkui-teal)"
+  ></div>
+  <div
+    class="rkui-pattern-dots"
+    style="inline-size: 8rem; block-size: 5rem; border: var(--rkui-outline-width) solid var(--rkui-line); border-radius: var(--rkui-radius); background-color: var(--rkui-navy); --rkui-pattern-ink: color-mix(in srgb, var(--rkui-on-navy) 25%, transparent)"
+  ></div>
+</Demo>
+
+## Buttons
+
+<TextToCome />
+
+<Demo label="Buttons in each pattern" stack>
+  <div style="display: flex; flex-wrap: wrap; gap: var(--rkui-space-3)">
+    <Button pattern="hatch">Yellow</Button>
+    <Button hue="teal" pattern="hatch">
+      Teal
+    </Button>
+    <Button hue="navy" pattern="hatch">
+      Navy
+    </Button>
+    <Button hue="coral" pattern="hatch">
+      Coral
+    </Button>
+    <Button hue="grape" pattern="hatch">
+      Grape
+    </Button>
+    <Button hue="#3b1f5c" pattern="hatch">
+      Dark hex
+    </Button>
+    <Button unfilled pattern="hatch">
+      Unfilled
+    </Button>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: var(--rkui-space-3)">
+    <Button pattern="cross">Yellow</Button>
+    <Button hue="teal" pattern="cross">
+      Teal
+    </Button>
+    <Button hue="navy" pattern="cross">
+      Navy
+    </Button>
+    <Button hue="coral" pattern="cross">
+      Coral
+    </Button>
+    <Button hue="grape" pattern="cross">
+      Grape
+    </Button>
+    <Button hue="#3b1f5c" pattern="cross">
+      Dark hex
+    </Button>
+    <Button unfilled pattern="cross">
+      Unfilled
+    </Button>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: var(--rkui-space-3)">
+    <Button pattern="dots">Yellow</Button>
+    <Button hue="teal" pattern="dots">
+      Teal
+    </Button>
+    <Button hue="navy" pattern="dots">
+      Navy
+    </Button>
+    <Button hue="coral" pattern="dots">
+      Coral
+    </Button>
+    <Button hue="grape" pattern="dots">
+      Grape
+    </Button>
+    <Button hue="#3b1f5c" pattern="dots">
+      Dark hex
+    </Button>
+    <Button unfilled pattern="dots">
+      Unfilled
+    </Button>
+  </div>
+</Demo>
+
+## Badges
+
+<TextToCome />
+
+<Demo label="Badges in each pattern" stack>
+  <div style="display: flex; flex-wrap: wrap; gap: var(--rkui-space-3)">
+    <Badge pattern="hatch">Yellow</Badge>
+    <Badge hue="navy" pattern="hatch">
+      Navy
+    </Badge>
+    <Badge hue="coral" pattern="hatch">
+      Coral
+    </Badge>
+    <Badge hue="grape" pattern="hatch">
+      Grape
+    </Badge>
+    <Badge hue="#3b1f5c" pattern="hatch">
+      Dark hex
+    </Badge>
+    <Badge hue="navy" tint pattern="hatch">
+      Navy tint
+    </Badge>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: var(--rkui-space-3)">
+    <Badge pattern="cross">Yellow</Badge>
+    <Badge hue="navy" pattern="cross">
+      Navy
+    </Badge>
+    <Badge hue="coral" pattern="cross">
+      Coral
+    </Badge>
+    <Badge hue="grape" pattern="cross">
+      Grape
+    </Badge>
+    <Badge hue="#3b1f5c" pattern="cross">
+      Dark hex
+    </Badge>
+    <Badge hue="navy" tint pattern="cross">
+      Navy tint
+    </Badge>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: var(--rkui-space-3)">
+    <Badge pattern="dots">Yellow</Badge>
+    <Badge hue="navy" pattern="dots">
+      Navy
+    </Badge>
+    <Badge hue="coral" pattern="dots">
+      Coral
+    </Badge>
+    <Badge hue="grape" pattern="dots">
+      Grape
+    </Badge>
+    <Badge hue="#3b1f5c" pattern="dots">
+      Dark hex
+    </Badge>
+    <Badge hue="navy" tint pattern="dots">
+      Navy tint
+    </Badge>
+  </div>
+</Demo>
+
+## Chips
+
+<TextToCome />
+
+<Demo label="Chips in each pattern" stack>
+  <ChipGroup legend="Hatch" multiple>
+    <Chip value="a" pattern="hatch" checked>
+      Checked
+    </Chip>
+    <Chip value="b" pattern="hatch">
+      Unchecked
+    </Chip>
+    <Chip
+      value="c"
+      pattern="hatch"
+      checked
+      style="--rkui-section: var(--rkui-coral-solid); --rkui-on-section: var(--rkui-on-coral)"
+    >
+      Coral section
+    </Chip>
+  </ChipGroup>
+  <ChipGroup legend="Cross" multiple>
+    <Chip value="a" pattern="cross" checked>
+      Checked
+    </Chip>
+    <Chip value="b" pattern="cross">
+      Unchecked
+    </Chip>
+    <Chip
+      value="c"
+      pattern="cross"
+      checked
+      style="--rkui-section: var(--rkui-coral-solid); --rkui-on-section: var(--rkui-on-coral)"
+    >
+      Coral section
+    </Chip>
+  </ChipGroup>
+  <ChipGroup legend="Dots" multiple>
+    <Chip value="a" pattern="dots" checked>
+      Checked
+    </Chip>
+    <Chip value="b" pattern="dots">
+      Unchecked
+    </Chip>
+    <Chip
+      value="c"
+      pattern="dots"
+      checked
+      style="--rkui-section: var(--rkui-coral-solid); --rkui-on-section: var(--rkui-on-coral)"
+    >
+      Coral section
+    </Chip>
+  </ChipGroup>
+</Demo>
+
+## Cards
+
+<TextToCome />
+
+<Demo label="Cards in each pattern">
+  <Card title="Hatch" meta="Outline" pattern="hatch" style="inline-size: 12rem">
+    <p>Pack my box with five dozen liquor jugs.</p>
+  </Card>
+  <Card title="Cross" meta="Raised" variant="raised" pattern="cross" style="inline-size: 12rem">
+    <p>Pack my box with five dozen liquor jugs.</p>
+  </Card>
+  <Card title="Dots" href="#cards" meta="Linked" pattern="dots" style="inline-size: 12rem">
+    <p>Pack my box with five dozen liquor jugs.</p>
+  </Card>
+</Demo>
+
+## Callouts
+
+<TextToCome />
+
+<Demo label="Callouts in each pattern" stack>
+  <Callout title="Hatch" pattern="hatch">
+    <p>Pack my box with five dozen liquor jugs.</p>
+  </Callout>
+  <Callout kind="warning" title="Cross" pattern="cross">
+    <p>Pack my box with five dozen liquor jugs.</p>
+  </Callout>
+  <Callout kind="error" title="Dots" pattern="dots">
+    <p>Pack my box with five dozen liquor jugs.</p>
+  </Callout>
+</Demo>
+
+## Sticky notes
+
+<TextToCome />
+
+<Demo label="Sticky notes in each pattern">
+  <StickyNote title="Hatch" pattern="hatch" style="inline-size: 10rem">
+    <p>Pack my box with five dozen liquor jugs.</p>
+  </StickyNote>
+  <StickyNote title="Cross" hue="coral" pattern="cross" style="inline-size: 10rem">
+    <p>Pack my box with five dozen liquor jugs.</p>
+  </StickyNote>
+  <StickyNote title="Dots" hue="grape" pattern="dots" style="inline-size: 10rem">
+    <p>Pack my box with five dozen liquor jugs.</p>
+  </StickyNote>
+  <StickyNote title="Dark hex" hue="#3b1f5c" pattern="hatch" style="inline-size: 10rem">
+    <p>Pack my box with five dozen liquor jugs.</p>
+  </StickyNote>
+  <StickyNote as="callout" kind="warning" pattern="dots" style="inline-size: 16rem">
+    <p>Pack my box with five dozen liquor jugs.</p>
+  </StickyNote>
+</Demo>
+
+## Alerts
+
+<TextToCome />
+
+<Demo label="Alerts in each pattern">
+  <Button command="show-modal" commandfor="pattern-alert-hatch">
+    Hatch
+  </Button>
+  <Alert id="pattern-alert-hatch" title="Hatch" pattern="hatch">
+    <p>Pack my box with five dozen liquor jugs.</p>
+    <Button slot="actions" command="close" commandfor="pattern-alert-hatch">
+      OK
+    </Button>
+  </Alert>
+  <Button hue="navy" command="show-modal" commandfor="pattern-alert-cross">
+    Cross
+  </Button>
+  <Alert id="pattern-alert-cross" title="Cross" hue="navy" pattern="cross">
+    <p>Pack my box with five dozen liquor jugs.</p>
+    <Button slot="actions" command="close" commandfor="pattern-alert-cross">
+      OK
+    </Button>
+  </Alert>
+  <Button hue="grape" command="show-modal" commandfor="pattern-alert-dots">
+    Dots
+  </Button>
+  <Alert id="pattern-alert-dots" title="Dots" hue="grape" pattern="dots">
+    <p>Pack my box with five dozen liquor jugs.</p>
+    <Button slot="actions" command="close" commandfor="pattern-alert-dots">
+      OK
+    </Button>
+  </Alert>
+  <Button hue="#3b1f5c" command="show-modal" commandfor="pattern-alert-hex">
+    Dark hex
+  </Button>
+  <Alert id="pattern-alert-hex" title="Dark hex" hue="#3b1f5c" pattern="hatch">
+    <p>Pack my box with five dozen liquor jugs.</p>
+    <Button slot="actions" command="close" commandfor="pattern-alert-hex">
+      OK
+    </Button>
+  </Alert>
+  <Button hue="yellow" command="show-modal" commandfor="pattern-alert-yellow">
+    Yellow
+  </Button>
+  <Alert id="pattern-alert-yellow" title="Yellow" hue="yellow" pattern="cross">
+    <p>Pack my box with five dozen liquor jugs.</p>
+    <Button slot="actions" command="close" commandfor="pattern-alert-yellow">
+      OK
+    </Button>
+  </Alert>
+</Demo>
+
+## Progress bars
+
+<TextToCome />
+
+<Demo label="Progress bars in each pattern" stack>
+  <Progress label="Hatch" value={65} />
+  <Progress label="Cross" value={65} hue="navy" pattern="cross" />
+  <Progress label="Dots" value={65} hue="#3b1f5c" pattern="dots" />
+  <Progress label="Loading" pattern="cross" />
+</Demo>

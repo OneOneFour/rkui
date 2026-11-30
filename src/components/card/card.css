@@ -24,7 +24,7 @@
   flex-direction: column;
   overflow: hidden;
   border-radius: var(--rkui-radius);
-  background: var(--rkui-raised);
+  background-color: var(--rkui-raised);
   color: var(--rkui-fg);
 }
 
@@ -75,7 +75,7 @@
 }
 
 .rkui-card--shaded {
-  background: var(--rkui-panel);
+  background-color: var(--rkui-panel);
 }
 
 /* Sunk like a drawer's tray, with the inset (shadows.css). The inner shadow is drawn over the
@@ -83,7 +83,7 @@
 .rkui-card--inset {
   --rkui-recess-floor: var(--rkui-folder-back);
 
-  background: var(--rkui-recess-floor);
+  background-color: var(--rkui-recess-floor);
 }
 
 .rkui-card--inset::after {

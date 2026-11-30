@@ -1,0 +1,118 @@
+/* Graph: round nodes, or pills for longer labels, joined by edges in the diagrams' link colour
+   (diagram.css), each edge's weight at its middle. Along its run, the node being visited is lit
+   and pops (diagram.css), and its edges light as hovering lights them, each with a pulse; from
+   then on it shows in --rkui-selected-tint, as visited. The path is drawn as a plot's line is, in
+   --rkui-selected over an ink casing, with its nodes lit. */
+
+/* A step of the run: six to --rkui-loop-panel, as long as a sequence's steps should be. */
+.rkui-plot-graph {
+  --rkui-plot-step: calc(var(--rkui-loop-panel) / 6);
+}
+
+/* A halo in the plot's background keeps a weight readable where it crosses an edge. */
+.rkui-plot-graph-weight {
+  fill: var(--rkui-fg);
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--rkui-plot-bg, var(--rkui-surface));
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+
+/* The current node's edges, lit as hovering lights them, with a pulse travelling out along each
+   in the first 70% of the step, which then waits out of sight. */
+.rkui-plot-graph-pulse {
+  animation: rkui-plot-graph-pulse var(--rkui-plot-window) linear var(--rkui-plot-start) infinite;
+}
+
+@keyframes rkui-plot-graph-pulse {
+  0% {
+    stroke-dashoffset: 0;
+  }
+
+  70% {
+    stroke-dashoffset: -1;
+  }
+
+  70.1%,
+  100% {
+    stroke-dashoffset: 0.5;
+  }
+}
+
+.rkui-plot-graph-lit-edge {
+  fill: none;
+  stroke: var(--rkui-fg);
+  stroke-width: 3;
+}
+
+.rkui-plot-graph-lit-head {
+  fill: var(--rkui-fg);
+}
+
+/* A visited node is in the tint, edged in the unfilled-outline colour so it shows on the dark
+   page with every shadow. */
+.rkui-plot-graph-visited {
+  --rkui-plot-node-fill: var(--rkui-selected-tint);
+  --rkui-plot-node-text: var(--rkui-fg);
+  --rkui-plot-node-edge: var(--rkui-line-unfilled);
+}
+
+/* With data-shadow="color", it casts the shade of --rkui-selected, filled or not, as a tint
+   takes the shade of its solid colour. */
+.rkui-plot-graph-visited .rkui-plot-diagram-shadow {
+  --rkui-shade-of: var(--rkui-selected);
+  --rkui-extrusion: var(--rkui-shade);
+}
+
+/* The path: a line in --rkui-selected over the ink casing, as a plot's line is. */
+.rkui-plot-graph-path-casing,
+.rkui-plot-graph-path-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rkui-plot-graph-path-casing {
+  stroke: var(--rkui-line);
+  stroke-width: 6;
+}
+
+.rkui-plot-graph-path-line {
+  stroke: var(--rkui-selected);
+  stroke-width: 3;
+}
+
+.rkui-plot-graph-path-head {
+  fill: var(--rkui-selected);
+  stroke: var(--rkui-line);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+@media (forced-colors: active) {
+  .rkui-plot-graph-weight {
+    fill: CanvasText;
+    stroke: Canvas;
+  }
+
+  .rkui-plot-graph-lit-edge,
+  .rkui-plot-graph-path-line {
+    stroke: Highlight;
+  }
+
+  .rkui-plot-graph-lit-head,
+  .rkui-plot-graph-path-head {
+    fill: Highlight;
+  }
+
+  .rkui-plot-graph-path-casing {
+    stroke: CanvasText;
+  }
+
+  .rkui-plot-graph-visited .rkui-plot-diagram-shape {
+    stroke: Highlight;
+  }
+}

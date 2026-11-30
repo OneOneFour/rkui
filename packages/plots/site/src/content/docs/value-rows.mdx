@@ -1,0 +1,50 @@
+---
+title: ValueRows
+description: Forest-plot rows, each a value with its range.
+group: Rows
+order: 40
+component: ValueRows
+---
+
+import ApiReference from '@oneonefour/docs-kit/components/ApiReference.astro'
+import Demo from '@oneonefour/docs-kit/components/Demo.astro'
+import ValueRow from '@oneonefour/rkui-plots/components/value-rows/ValueRow.vue'
+import ValueRows from '@oneonefour/rkui-plots/components/value-rows/ValueRows.vue'
+import TextToCome from '@oneonefour/docs-kit/components/TextToCome.astro'
+
+<TextToCome />
+
+<Demo label="Body mass by species and sex, with the mean of all penguins" stack>
+  <ValueRows label="Penguin body mass by species and sex: the mean, lightest to heaviest" unit="g" domain={[2500, 6500]} reference={4207}>
+    <ValueRow label="Adelie, female" value={3369} low={2850} high={3900} hue="coral" />
+    <ValueRow label="Adelie, male" value={4043} low={3325} high={4775} hue="navy" />
+    <ValueRow label="Chinstrap, female" value={3527} low={2700} high={4150} hue="coral" />
+    <ValueRow label="Chinstrap, male" value={3939} low={3250} high={4800} hue="navy" />
+    <ValueRow label="Gentoo, female" value={4680} low={3950} high={5200} hue="coral" />
+    <ValueRow label="Gentoo, male" value={5485} low={4750} high={6300} hue="navy" />
+  </ValueRows>
+</Demo>
+
+Data: the Palmer penguins (Horst, Hill and Gorman, 2020; CC0), measured by Gorman, Williams and Fraser (2014).
+
+## The axis
+
+<TextToCome />
+
+## The reference
+
+<TextToCome />
+
+## Colour
+
+<TextToCome />
+
+## Accessibility
+
+<TextToCome />
+
+## Reference
+
+<ApiReference component="ValueRows" />
+
+<ApiReference component="ValueRow" />

@@ -1,0 +1,97 @@
+/* Fill patterns: stripes or dots over any surface's colour, on a 1rem tile, as the progress bar's
+   stripes are. They never move, but on an indeterminate progress bar. In HTML, a class lays the
+   tile over the element's background colour, as its background-image (on a progress bar, over its
+   fill). The stripes are --rkui-pattern-ink, set on the element itself: a component on a fill
+   that carries light text sets it to that text colour at 25% (patternInk()); --rkui-stripe (the
+   outline colour at 25%) when left out. In SVG, FillPatterns writes each pattern as a mask, and a
+   copy of a shape with the class rkui-pattern-overlay, cut by the mask, lays the stripes over it,
+   in --rkui-pattern-ink read where the shape is; a copy with rkui-pattern-edge draws the outline
+   over them.
+
+   <div class="rkui-pattern-hatch">…</div>
+   <button class="rkui-button rkui-button--navy rkui-pattern-dots">Save</button>
+   <label class="rkui-field">Saving <progress class="rkui-progress rkui-pattern-cross" max="100"
+     value="40">40%</progress></label> */
+
+/* ---------- HTML ---------- */
+
+/* :where() keeps this below a component's own ink, and stops an ink set further out reaching in. */
+:where(.rkui-pattern-hatch, .rkui-pattern-cross, .rkui-pattern-dots) {
+  --rkui-pattern-ink: var(--rkui-stripe);
+}
+
+/* Each pattern's tile, as --rkui-pattern-tile, which a progress bar's fill draws too
+   (progress.css). A custom property works out its var()s on the element it is set on, so the tile
+   takes that element's ink. A progress bar with no pattern's class is hatched. */
+
+/* The progress bar's stripes, at 45°. */
+:where(.rkui-progress),
+.rkui-pattern-hatch {
+  --rkui-pattern-tile: linear-gradient(
+    45deg,
+    var(--rkui-pattern-ink) 25%,
+    transparent 0 50%,
+    var(--rkui-pattern-ink) 0 75%,
+    transparent 0
+  );
+}
+
+/* Stripes both ways, each half as wide, so it is about as dark as the hatch. */
+.rkui-pattern-cross {
+  --rkui-pattern-tile:
+    linear-gradient(
+      45deg,
+      var(--rkui-pattern-ink) 12.5%,
+      transparent 0 50%,
+      var(--rkui-pattern-ink) 0 62.5%,
+      transparent 0
+    ),
+    linear-gradient(
+      -45deg,
+      var(--rkui-pattern-ink) 12.5%,
+      transparent 0 50%,
+      var(--rkui-pattern-ink) 0 62.5%,
+      transparent 0
+    );
+}
+
+/* Dots on the stripes' 45° grid, 6px across at 16px to the rem. */
+.rkui-pattern-dots {
+  --rkui-pattern-tile:
+    radial-gradient(circle at 25% 25%, var(--rkui-pattern-ink) 0.1875rem, transparent 0),
+    radial-gradient(circle at 75% 75%, var(--rkui-pattern-ink) 0.1875rem, transparent 0);
+}
+
+.rkui-pattern-hatch,
+.rkui-pattern-cross,
+.rkui-pattern-dots {
+  background-image: var(--rkui-pattern-tile);
+  background-size: 1rem 1rem;
+}
+
+/* ---------- SVG ---------- */
+
+/* The copy of a shape that carries its stripes. In forced colours they stay, as the shapes keep
+   their hues. */
+.rkui-pattern-overlay {
+  fill: var(--rkui-pattern-ink, var(--rkui-stripe));
+  stroke: none;
+  pointer-events: none;
+  forced-color-adjust: none;
+}
+
+/* The shape's outline again, over its stripes. */
+.rkui-pattern-edge {
+  fill: none;
+  stroke: var(--rkui-line);
+  stroke-width: var(--rkui-outline-width);
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* Forced colours: the outline over the stripes in CanvasText, as every shape's is. */
+@media (forced-colors: active) {
+  .rkui-pattern-edge {
+    stroke: CanvasText;
+  }
+}

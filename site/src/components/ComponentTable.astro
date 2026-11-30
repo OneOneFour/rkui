@@ -5,12 +5,12 @@
  * its helper scripts) and the custom element a plain HTML page writes for it.
  */
 import Table from '@oneonefour/rkui/components/table/Table.vue'
-import HelperBadge from './HelperBadge.astro'
-import JsBadge from './JsBadge.astro'
-import { helpersFor } from '../lib/helper-scripts.js'
-import { clientVisibleWhen } from '../lib/interactive-components.js'
-import { elementFor } from '../lib/element-scripts.js'
-import { pageUrl, sortedPages } from '../lib/pages'
+import HelperBadge from '@oneonefour/docs-kit/components/HelperBadge.astro'
+import JsBadge from '@oneonefour/docs-kit/components/JsBadge.astro'
+import { helpersFor } from '@oneonefour/docs-kit/lib/helper-scripts.js'
+import { clientVisibleWhen } from '@oneonefour/docs-kit/lib/interactive-components.js'
+import { elementFor } from '@oneonefour/docs-kit/lib/element-scripts.js'
+import { pageUrl, sortedPages } from '@oneonefour/docs-kit/lib/pages'
 
 const pages = (await sortedPages())
   .filter((page) => page.data.component)

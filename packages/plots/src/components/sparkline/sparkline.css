@@ -1,0 +1,47 @@
+/* Sparkline: a line the size of a word, 4em by 1em, sitting on the text's baseline. Its viewBox is
+   64 by 16, so at any font size its strokes keep the same share of the text: a 1.75 line over a
+   3.5 ink casing, as a Plot's line is 3 over 6. The line takes --rkui-plot-hue, the first series
+   colour unless the component sets its hue. */
+.rkui-plot-sparkline {
+  --rkui-plot-hue: var(--rkui-plot-1);
+  display: inline-block;
+  inline-size: 4em;
+  block-size: 1em;
+  overflow: visible;
+  vertical-align: -0.125em;
+}
+
+.rkui-plot-sparkline-casing {
+  fill: none;
+  stroke: var(--rkui-line);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rkui-plot-sparkline-line {
+  fill: none;
+  stroke: var(--rkui-plot-hue);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rkui-plot-sparkline-dot {
+  fill: var(--rkui-plot-hue);
+  stroke: var(--rkui-line);
+  stroke-width: 1;
+}
+
+/* Forced colours: the casing and the dot's edge in CanvasText; the line keeps its hue. */
+@media (forced-colors: active) {
+  .rkui-plot-sparkline-line,
+  .rkui-plot-sparkline-dot {
+    forced-color-adjust: none;
+  }
+
+  .rkui-plot-sparkline-casing,
+  .rkui-plot-sparkline-dot {
+    stroke: CanvasText;
+  }
+}

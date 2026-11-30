@@ -1,0 +1,12 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    // The docs kit by its own path, so TypeScript reads its JavaScript's types as it reads the
+    // site's own, rather than leaving a package's JavaScript untyped.
+    "paths": { "@oneonefour/docs-kit/*": ["../../docs-kit/*"] }
+  },
+  // The docs kit is type-checked with the rkui site (site/tsconfig.json); this site needs only
+  // its `docs-site` module.
+  "include": [".astro/types.d.ts", "**/*", "../src/**/*", "../../docs-kit/docs-site.d.ts"],
+  "exclude": ["dist"]
+}

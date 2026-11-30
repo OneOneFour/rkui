@@ -1,7 +1,8 @@
 <!--
   An rkui button: a `<button>`, or an `<a>` styled as one when `href` is given. The slot is the
-  label, after an optional icon. `class`, `style` and other attributes go on the element (`<a>` ones
-  for a link, `<button>` ones otherwise).
+  label, after an optional icon. `pattern` lays stripes or dots over the whole button. `class`,
+  `style` and other attributes go on the element (`<a>` ones for a link, `<button>` ones
+  otherwise).
 
   With `toggle` it is a button that stays pushed in while it is on: a `<label>` styled as a button,
   holding a visually hidden checkbox, so it works with no JavaScript. Screen readers hear a
@@ -14,11 +15,13 @@
   <Button hue="teal">Save</Button>
   <Button hue="#ff8800">Custom</Button>
   <Button toggle small>Pause</Button>
+  <Button hue="navy" pattern="hatch">Striped</Button>
 -->
 <script setup lang="ts">
 import { computed, useAttrs } from 'vue'
 import { vLiveChecked } from '../../shared/live-value'
 import { hueVars, isHex, type HueOrHex } from '../../shared/hues'
+import { checkPattern, patternClass, patternInk, type Pattern } from '../../shared/patterns'
 import { splitAttrs } from '../../shared/split-attrs'
 
 defineOptions({ inheritAttrs: false })
@@ -31,6 +34,8 @@ interface Props {
   hue?: HueOrHex | 'section'
   /** The outline-only secondary style; filled when left out. */
   unfilled?: boolean
+  /** A fill pattern over the whole button, 'hatch', 'cross' or 'dots'; plain when left out. */
+  pattern?: Pattern
   /** The small size; the regular size when left out. */
   small?: boolean
   /** Where a link goes; a <button> when left out. */
@@ -58,6 +63,7 @@ interface Props {
 const {
   hue,
   unfilled,
+  pattern,
   small,
   href,
   busy,
@@ -76,16 +82,21 @@ const on = defineModel<boolean | undefined>({ default: undefined })
 if (on.value === undefined) on.value = checked
 const attrs = useAttrs()
 
-/** The button's classes, for its hue, style and size. */
+/** The button's classes, for its hue, style, size and pattern. */
 const classes = computed(() => [
   'rkui-button',
   hue && !isHex(hue) && `rkui-button--${hue}`,
   { 'rkui-button--unfilled': unfilled, 'rkui-button--small': small },
+  patternClass(checkPattern(pattern, 'Button')),
 ])
 
-/** The custom properties that are set: a hex fill and its label, and the water level. */
+/**
+ * The custom properties that are set: a hex fill, its label and a pattern's stripes on it, and the
+ * water level.
+ */
 const vars = computed(() => ({
   ...(isHex(hue) ? hueVars(hue, { fill: '--rkui-button-fill', text: '--rkui-button-label' }) : {}),
+  ...(isHex(hue) && pattern && !unfilled ? patternInk(hue) : {}),
   ...(level === undefined ? {} : { '--rkui-water-level': level }),
 }))
 

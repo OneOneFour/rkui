@@ -10,13 +10,14 @@
 // rolls on top, hidden from them. Each number in the copy holds its room, so nothing moves until
 // it lands: the final number's width on the first count, and the wider of the old and new numbers
 // on a change, so a narrower number's spare room goes towards the end.
-// A stat out of view waits with its number hidden, and counts to whatever its value is when it
-// comes into view. One already in view when the script finds it counts too if the page carries
-// table-init.js's mark, which kept it hidden; without the mark it may have shown its final value
-// already, so it keeps it. Under reduced motion it does nothing, and every value just shows. It
-// comes in rkui.js.
+// A stat out of view waits with its number hidden, and counts to whatever its value is when it is
+// first seen (first-seen.js). One already in view when the script finds it counts too if the page
+// carries table-init.js's mark, which kept it hidden; without the mark it may have shown its final
+// value already, so it keeps it. Under reduced motion it does nothing, and every value just shows.
+// It comes in rkui.js.
 import { eachElement } from '../../shared/each-element.js'
 import { timeOf } from '../../shared/css-time.js'
+import { mayHaveShown, onceSeen } from '../../shared/first-seen.js'
 
 /** A number in a value: digits, optional thousands commas, optional decimals. */
 const NUMBER = /\d+(?:,\d{3})*(?:\.\d+)?/g
@@ -237,23 +238,17 @@ function changed(stat) {
 }
 
 if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-  /** @param {IntersectionObserverEntry[]} entries @param {IntersectionObserver} observer */
-  const start = (entries, observer) => {
-    for (const { target, isIntersecting } of entries) {
-      if (!isIntersecting) continue
-      observer.unobserve(target)
-      const stat = /** @type {HTMLElement} */ (target.closest('.rkui-stat'))
-      const number = /** @type {Element} */ (stat.querySelector('.rkui-stat-number'))
-      if (numbersIn(textOf(number)).length > 0) roll(stat, 'first count')
-      else delete stat.dataset.rkuiCountState
-    }
+  /**
+   * Starts a stat's first count once its value is seen (first-seen.js). Its note doesn't count, so
+   * a long note doesn't hold it back.
+   * @param {HTMLElement} value
+   */
+  const start = (value) => {
+    const stat = /** @type {HTMLElement} */ (value.closest('.rkui-stat'))
+    const number = /** @type {Element} */ (stat.querySelector('.rkui-stat-number'))
+    if (numbersIn(textOf(number)).length > 0) roll(stat, 'first count')
+    else delete stat.dataset.rkuiCountState
   }
-  // A stat counts once its value is a quarter of the window's height above the bottom edge, so it
-  // isn't counting mostly out of sight. A value that can never get that far up, as it is too near
-  // the end of the page, counts as soon as it shows. Its note doesn't count, so a long note doesn't
-  // hold it back.
-  const higherUp = new IntersectionObserver(start, { rootMargin: '0px 0px -25% 0px' })
-  const nearTheEnd = new IntersectionObserver(start)
 
   document.addEventListener('animationend', popped)
   document.addEventListener('animationcancel', popped)
@@ -278,11 +273,8 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
     changes.observe(number, { characterData: true, childList: true, subtree: true })
     shownTexts.set(stat, textOf(number))
     if (numbersIn(textOf(number)).length === 0) return
-    const { top, bottom } = value.getBoundingClientRect()
-    const inView = top < innerHeight && bottom > 0
-    if (inView && !('rkuiTables' in document.documentElement.dataset)) return
+    if (mayHaveShown(value)) return
     stat.dataset.rkuiCountState = 'waiting'
-    const belowIt = document.documentElement.scrollHeight - (scrollY + bottom)
-    ;(belowIt < innerHeight / 4 ? nearTheEnd : higherUp).observe(value)
+    onceSeen(value, start)
   })
 }

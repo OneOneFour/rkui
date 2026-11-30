@@ -1,0 +1,115 @@
+/* Fills for cells and key swatches: one class per scale step, each setting `fill` (SVG) and
+   `background-color` (HTML) to the step's token, so a page or a component picks the step. Only
+   the colour, so a pattern's stripes (rkui's pattern.css) go over it whichever loads first. */
+
+.rkui-plot-fill-seq-1 {
+  fill: var(--rkui-plot-seq-1);
+  background-color: var(--rkui-plot-seq-1);
+}
+
+.rkui-plot-fill-seq-2 {
+  fill: var(--rkui-plot-seq-2);
+  background-color: var(--rkui-plot-seq-2);
+}
+
+.rkui-plot-fill-seq-3 {
+  fill: var(--rkui-plot-seq-3);
+  background-color: var(--rkui-plot-seq-3);
+}
+
+.rkui-plot-fill-seq-4 {
+  fill: var(--rkui-plot-seq-4);
+  background-color: var(--rkui-plot-seq-4);
+}
+
+.rkui-plot-fill-seq-5 {
+  fill: var(--rkui-plot-seq-5);
+  background-color: var(--rkui-plot-seq-5);
+}
+
+.rkui-plot-fill-seq-6 {
+  fill: var(--rkui-plot-seq-6);
+  background-color: var(--rkui-plot-seq-6);
+}
+
+.rkui-plot-fill-seq-7 {
+  fill: var(--rkui-plot-seq-7);
+  background-color: var(--rkui-plot-seq-7);
+}
+
+.rkui-plot-fill-seq-8 {
+  fill: var(--rkui-plot-seq-8);
+  background-color: var(--rkui-plot-seq-8);
+}
+
+.rkui-plot-fill-seq-9 {
+  fill: var(--rkui-plot-seq-9);
+  background-color: var(--rkui-plot-seq-9);
+}
+
+.rkui-plot-fill-cold-5 {
+  fill: var(--rkui-plot-div-cold-5);
+  background-color: var(--rkui-plot-div-cold-5);
+}
+
+.rkui-plot-fill-cold-4 {
+  fill: var(--rkui-plot-div-cold-4);
+  background-color: var(--rkui-plot-div-cold-4);
+}
+
+.rkui-plot-fill-cold-3 {
+  fill: var(--rkui-plot-div-cold-3);
+  background-color: var(--rkui-plot-div-cold-3);
+}
+
+.rkui-plot-fill-cold-2 {
+  fill: var(--rkui-plot-div-cold-2);
+  background-color: var(--rkui-plot-div-cold-2);
+}
+
+.rkui-plot-fill-cold-1 {
+  fill: var(--rkui-plot-div-cold-1);
+  background-color: var(--rkui-plot-div-cold-1);
+}
+
+.rkui-plot-fill-mid {
+  fill: var(--rkui-plot-div-mid);
+  background-color: var(--rkui-plot-div-mid);
+}
+
+.rkui-plot-fill-warm-1 {
+  fill: var(--rkui-plot-div-warm-1);
+  background-color: var(--rkui-plot-div-warm-1);
+}
+
+.rkui-plot-fill-warm-2 {
+  fill: var(--rkui-plot-div-warm-2);
+  background-color: var(--rkui-plot-div-warm-2);
+}
+
+.rkui-plot-fill-warm-3 {
+  fill: var(--rkui-plot-div-warm-3);
+  background-color: var(--rkui-plot-div-warm-3);
+}
+
+.rkui-plot-fill-warm-4 {
+  fill: var(--rkui-plot-div-warm-4);
+  background-color: var(--rkui-plot-div-warm-4);
+}
+
+.rkui-plot-fill-warm-5 {
+  fill: var(--rkui-plot-div-warm-5);
+  background-color: var(--rkui-plot-div-warm-5);
+}
+
+/* A cell with no value: the panel colour, quieter than any step */
+.rkui-plot-fill-none {
+  fill: var(--rkui-panel);
+  background-color: var(--rkui-panel);
+}
+
+/* A fill in a hue, for a key of categories: the element sets --rkui-plot-hue (`hueVars()`) */
+.rkui-plot-fill-hue {
+  fill: var(--rkui-plot-hue);
+  background-color: var(--rkui-plot-hue);
+}

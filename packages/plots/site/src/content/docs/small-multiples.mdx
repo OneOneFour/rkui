@@ -1,0 +1,77 @@
+---
+title: SmallMultiples
+description: A grid of the same plot split by a category.
+group: Small
+order: 31
+component: SmallMultiples
+---
+
+import ApiReference from '@oneonefour/docs-kit/components/ApiReference.astro'
+import Demo from '@oneonefour/docs-kit/components/Demo.astro'
+import Plot from '@oneonefour/rkui-plots/components/plot/Plot.vue'
+import PlotLine from '@oneonefour/rkui-plots/components/plot/PlotLine.vue'
+import SmallMultiple from '@oneonefour/rkui-plots/components/small-multiples/SmallMultiple.vue'
+import SmallMultiples from '@oneonefour/rkui-plots/components/small-multiples/SmallMultiples.vue'
+import Decades from '../../examples/small-multiples/Decades.vue'
+import decadesCode from '../../examples/small-multiples/Decades.vue?raw'
+import gistemp from '../../data/gistemp-monthly.json'
+import TextToCome from '@oneonefour/docs-kit/components/TextToCome.astro'
+
+<TextToCome />
+
+<Demo label="One year a panel, on one y axis" stack>
+  <SmallMultiples label="Global temperature anomaly by month, in four years">
+    <SmallMultiple label="1965">
+      <Plot label="Global temperature anomaly by month, 1965" unit="°C" yDomain={[-0.2, 1.4]} start="1965-01-01" interval="month">
+        <PlotLine values={gistemp.anomaly_c_by_month[gistemp.year.indexOf(1965)]} />
+      </Plot>
+    </SmallMultiple>
+    <SmallMultiple label="1985">
+      <Plot label="Global temperature anomaly by month, 1985" unit="°C" yDomain={[-0.2, 1.4]} start="1985-01-01" interval="month">
+        <PlotLine values={gistemp.anomaly_c_by_month[gistemp.year.indexOf(1985)]} />
+      </Plot>
+    </SmallMultiple>
+    <SmallMultiple label="2005">
+      <Plot label="Global temperature anomaly by month, 2005" unit="°C" yDomain={[-0.2, 1.4]} start="2005-01-01" interval="month">
+        <PlotLine values={gistemp.anomaly_c_by_month[gistemp.year.indexOf(2005)]} />
+      </Plot>
+    </SmallMultiple>
+    <SmallMultiple label="2025">
+      <Plot label="Global temperature anomaly by month, 2025" unit="°C" yDomain={[-0.2, 1.4]} start="2025-01-01" interval="month">
+        <PlotLine values={gistemp.anomaly_c_by_month[gistemp.year.indexOf(2025)]} />
+      </Plot>
+    </SmallMultiple>
+  </SmallMultiples>
+</Demo>
+
+Data: NASA GISTEMP v4 global land-ocean temperature anomaly (GISTEMP Team, 2026; Lenssen and others, 2024).
+
+## One y axis for every panel
+
+<TextToCome />
+
+```js
+import { extent } from '@oneonefour/rkui-plots/shared/values.ts'
+
+const yDomain = extent(...panels.map((panel) => panel.values))
+```
+
+## Many panels
+
+<TextToCome />
+
+<Demo vue={decadesCode} label="A panel for each decade" stack>
+  <Decades />
+</Demo>
+
+Data: NASA GISTEMP v4, as above.
+
+## Accessibility
+
+<TextToCome />
+
+## Reference
+
+<ApiReference component="SmallMultiples" />
+
+<ApiReference component="SmallMultiple" />

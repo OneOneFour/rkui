@@ -1,0 +1,73 @@
+/* CellGrid: cells with no gutters in one ink frame on the hard shadow. The columns are as wide as
+   --rkui-plot-cell-grid-size at most, and the frame as wide as they are, so the grid shrinks to
+   fit a narrow page. Each cell is square. A gap shows the plot's background. Cells are filled by
+   their step's class (fills.css), and a cell with a title pops (cell-pop.css). */
+.rkui-plot-cell-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    var(--rkui-plot-cell-grid-columns),
+    minmax(0, var(--rkui-plot-cell-grid-size, 2.5rem))
+  );
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: var(--rkui-outline-width) solid var(--rkui-line);
+  border-radius: calc(var(--rkui-radius) / 2);
+  background: var(--rkui-plot-bg, var(--rkui-surface));
+  box-shadow: var(--rkui-shadow);
+  font-size: var(--rkui-step--1);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  list-style: none;
+}
+
+.rkui-plot-cell-grid > * {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-inline-size: 0;
+  forced-color-adjust: none;
+}
+
+/* A cell in a corner of the frame is rounded there, to the frame's inner curve, so its square
+   corner doesn't show past the frame's rounded edge. */
+.rkui-plot-cell-grid-top-start {
+  border-start-start-radius: calc(var(--rkui-radius) / 2 - var(--rkui-outline-width));
+}
+
+.rkui-plot-cell-grid-top-end {
+  border-start-end-radius: calc(var(--rkui-radius) / 2 - var(--rkui-outline-width));
+}
+
+.rkui-plot-cell-grid-bottom-start {
+  border-end-start-radius: calc(var(--rkui-radius) / 2 - var(--rkui-outline-width));
+}
+
+.rkui-plot-cell-grid-bottom-end {
+  border-end-end-radius: calc(var(--rkui-radius) / 2 - var(--rkui-outline-width));
+}
+
+/* A label is text on the step's fill: the text colour on the paler half of each scale, and the
+   page colour on the stronger half, which in both themes is the half nearer the text colour. Above
+   the cell's raised copy when it pops. */
+.rkui-plot-cell-grid-label {
+  position: relative;
+  color: var(--rkui-fg);
+}
+
+:is(
+    .rkui-plot-fill-seq-6,
+    .rkui-plot-fill-seq-7,
+    .rkui-plot-fill-seq-8,
+    .rkui-plot-fill-seq-9,
+    .rkui-plot-fill-cold-5,
+    .rkui-plot-fill-cold-4,
+    .rkui-plot-fill-cold-3,
+    .rkui-plot-fill-warm-3,
+    .rkui-plot-fill-warm-4,
+    .rkui-plot-fill-warm-5
+  )
+  > .rkui-plot-cell-grid-label {
+  color: var(--rkui-surface);
+}
