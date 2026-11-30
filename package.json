@@ -64,8 +64,7 @@
     "preview": "vite preview --outDir site/dist --base /rkui/ --port 4322 --strictPort",
     "dev": "node build/index.js && astro dev --root site --port 4321",
     "dev:plots": "node build/index.js && astro dev --root packages/plots/site --port 4323 --strictPort",
-    "prepack": "node build/index.js",
-    "prepublishOnly": "vue-tsc -p src",
+    "prepack": "node build/index.js && vue-tsc -p src",
     "format": "prettier --write .",
     "screenshots": "playwright test"
   },
